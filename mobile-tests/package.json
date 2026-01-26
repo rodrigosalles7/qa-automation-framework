@@ -2,7 +2,7 @@
     "name": "mobile-tests",
     "version": "1.0.0",
     "type": "commonjs",
-    "description": "Testes automatizados mobile com Appium",
+    "description": "Automated mobile tests with Appium and WebdriverIO",
     "main": "index.js",
     "scripts": {
         "test": "wdio run wdio.conf.js",

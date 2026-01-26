@@ -1,7 +1,7 @@
 {
     "name": "e2e-tests",
     "version": "1.0.0",
-    "description": "Testes E2E com Cucumber e Cypress",
+    "description": "E2E tests with Cucumber and Cypress",
     "main": "index.js",
     "scripts": {
         "cypress:open": "cypress open",

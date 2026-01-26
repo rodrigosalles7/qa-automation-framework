@@ -1,7 +1,7 @@
 {
   "name": "api-tests",
   "version": "1.0.0",
-  "description": "Testes automatizados de API com Playwright e TypeScript",
+  "description": "Automated API tests with Playwright and TypeScript",
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
