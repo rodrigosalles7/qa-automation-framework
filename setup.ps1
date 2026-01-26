@@ -45,11 +45,9 @@ npm install
 Set-Location ..
 
 Write-Host "  Installing Performance tests dependencies..."
-if (Test-Path "performance-tests/package.json") {
-    Set-Location performance-tests
-    npm install
-    Set-Location ..
-}
+Set-Location performance-tests
+npm install
+Set-Location ..
 
 Write-Host "  Installing Mobile tests dependencies..."
 Set-Location mobile-tests
@@ -75,11 +73,16 @@ if (Get-Command k6 -ErrorAction SilentlyContinue) {
 } else {
     Write-Host "  K6 not found. Install it manually for performance tests:" -ForegroundColor Yellow
     Write-Host ""
+    Write-Host "  Installation Guide: https://k6.io/docs/getting-started/installation/" -ForegroundColor Cyan
+    Write-Host ""
+    Write-Host "  Using winget (recommended):"
+    Write-Host "    winget install k6 --source winget"
+    Write-Host ""
     Write-Host "  Using Chocolatey:"
     Write-Host "    choco install k6"
     Write-Host ""
-    Write-Host "  Using winget:"
-    Write-Host "    winget install k6 --source winget"
+    Write-Host "  Using MSI installer:"
+    Write-Host "    Download from: https://github.com/grafana/k6/releases/latest"
 }
 
 Write-Host ""

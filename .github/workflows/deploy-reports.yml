@@ -25,6 +25,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Download existing GitHub Pages
+        continue-on-error: true
+        run: |
+          echo "📥 Downloading existing reports from GitHub Pages..."
+          
+          # Try to download existing reports from gh-pages branch
+          git fetch origin gh-pages:gh-pages 2>/dev/null || true
+          
+          if git show-ref --verify --quiet refs/heads/gh-pages; then
+            echo "✅ gh-pages branch exists, extracting existing reports..."
+            git checkout gh-pages
+            
+            # Copy existing reports to a temporary location
+            if [ -d "reports" ]; then
+              cp -r reports existing-reports
+              echo "✅ Existing reports preserved"
+            else
+              mkdir -p existing-reports
+              echo "⚠️ No existing reports found"
+            fi
+            
+            # Switch back to the original branch
+            git checkout -
+          else
+            echo "⚠️ gh-pages branch doesn't exist yet, starting fresh"
+            mkdir -p existing-reports
+          fi
+
       - name: Create reports directory
         run: |
           mkdir -p reports
@@ -32,6 +60,27 @@ jobs:
           mkdir -p reports/e2e
           mkdir -p reports/performance
           mkdir -p reports/mobile
+          
+          # Copy existing reports to preserve them
+          if [ -d "existing-reports/api" ]; then
+            cp -r existing-reports/api/* reports/api/ 2>/dev/null || true
+            echo "✅ Existing API reports preserved"
+          fi
+          
+          if [ -d "existing-reports/e2e" ]; then
+            cp -r existing-reports/e2e/* reports/e2e/ 2>/dev/null || true
+            echo "✅ Existing E2E reports preserved"
+          fi
+          
+          if [ -d "existing-reports/performance" ]; then
+            cp -r existing-reports/performance/* reports/performance/ 2>/dev/null || true
+            echo "✅ Existing Performance reports preserved"
+          fi
+          
+          if [ -d "existing-reports/mobile" ]; then
+            cp -r existing-reports/mobile/* reports/mobile/ 2>/dev/null || true
+            echo "✅ Existing Mobile reports preserved"
+          fi
 
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -43,31 +92,68 @@ jobs:
 
       - name: Organize artifacts
         run: |
-          # API Reports
+          echo "📦 Organizing new artifacts..."
+          
+          # API Reports - will overwrite if exists
           if [ -d "artifacts/api-playwright-report" ]; then
+            rm -rf reports/api/*
             cp -r artifacts/api-playwright-report/* reports/api/ || true
-            echo "✅ API report copied"
+            echo "✅ API report updated"
+          else
+            echo "ℹ️ No new API report - keeping existing"
           fi
 
-          # E2E Reports
+          # E2E Reports - will overwrite if exists
           if [ -d "artifacts/e2e-cucumber-report" ]; then
+            rm -rf reports/e2e/*
             cp -r artifacts/e2e-cucumber-report/* reports/e2e/ || true
-            echo "✅ E2E report copied"
+            echo "✅ E2E report updated"
+          else
+            echo "ℹ️ No new E2E report - keeping existing"
           fi
 
-          # Performance Reports
+          # Performance Reports - will overwrite if exists
           if [ -d "artifacts/performance-html-report" ]; then
+            rm -rf reports/performance/*
             cp -r artifacts/performance-html-report/* reports/performance/ || true
-            echo "✅ Performance report copied"
+            echo "✅ Performance report updated"
+          else
+            echo "ℹ️ No new Performance report - keeping existing"
           fi
 
-          # Mobile Reports
+          # Mobile Reports - will overwrite if exists
           if [ -d "artifacts/mobile-test-report" ]; then
+            rm -rf reports/mobile/*
             cp -r artifacts/mobile-test-report/* reports/mobile/ || true
-            echo "✅ Mobile report copied"
+            echo "✅ Mobile report updated"
+          else
+            echo "ℹ️ No new Mobile report - keeping existing"
           fi
 
+          echo ""
+          echo "📊 Final reports structure:"
           ls -la reports/
+
+      - name: Generate report metadata
+        run: |
+          cat > reports/metadata.json << EOF
+          {
+            "lastUpdate": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+            "workflow": "${{ github.event.workflow_run.name }}",
+            "runId": "${{ github.event.workflow_run.id }}",
+            "branch": "${{ github.event.workflow_run.head_branch }}",
+            "commit": "${{ github.event.workflow_run.head_sha }}",
+            "updatedReports": {
+              "api": $([ -d "artifacts/api-playwright-report" ] && echo "true" || echo "false"),
+              "e2e": $([ -d "artifacts/e2e-cucumber-report" ] && echo "true" || echo "false"),
+              "performance": $([ -d "artifacts/performance-html-report" ] && echo "true" || echo "false"),
+              "mobile": $([ -d "artifacts/mobile-test-report" ] && echo "true" || echo "false")
+            }
+          }
+          EOF
+          
+          echo "✅ Metadata generated:"
+          cat reports/metadata.json
 
       - name: Create index page
         run: |
@@ -180,6 +266,31 @@ jobs:
                       background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
                   }
 
+                  .badge {
+                      position: absolute;
+                      top: 10px;
+                      right: 10px;
+                      background: rgba(255, 255, 255, 0.3);
+                      color: white;
+                      padding: 5px 10px;
+                      border-radius: 12px;
+                      font-size: 0.75rem;
+                      font-weight: 600;
+                      text-transform: uppercase;
+                  }
+
+                  .badge.new {
+                      background: rgba(76, 175, 80, 0.9);
+                  }
+
+                  .badge.cached {
+                      background: rgba(255, 152, 0, 0.7);
+                  }
+
+                  .report-card {
+                      position: relative;
+                  }
+
                   .icon {
                       font-size: 3rem;
                       margin-bottom: 15px;
@@ -241,24 +352,28 @@ jobs:
 
                   <div class="reports-grid">
                       <a href="./api/index.html" class="report-card api" id="api-card">
+                          <span class="badge" id="api-badge">...</span>
                           <div class="icon">🔌</div>
                           <div class="report-title">API Tests</div>
                           <div class="report-description">Playwright API Testing</div>
                       </a>
 
                       <a href="./e2e/index.html" class="report-card e2e" id="e2e-card">
+                          <span class="badge" id="e2e-badge">...</span>
                           <div class="icon">🌐</div>
                           <div class="report-title">E2E Tests</div>
                           <div class="report-description">Cypress + Cucumber</div>
                       </a>
 
                       <a href="./performance/summary.html" class="report-card performance" id="perf-card">
+                          <span class="badge" id="perf-badge">...</span>
                           <div class="icon">⚡</div>
                           <div class="report-title">Performance</div>
                           <div class="report-description">K6 Load Testing</div>
                       </a>
 
                       <a href="./mobile/index.html" class="report-card mobile" id="mobile-card">
+                          <span class="badge" id="mobile-badge">...</span>
                           <div class="icon">📱</div>
                           <div class="report-title">Mobile Tests</div>
                           <div class="report-description">Appium Testing</div>
@@ -272,16 +387,49 @@ jobs:
               </div>
 
               <script>
-                  // Set timestamp
-                  document.getElementById('timestamp').textContent = new Date().toLocaleString();
+                  // Load metadata
+                  async function loadMetadata() {
+                      try {
+                          const response = await fetch('./metadata.json');
+                          const metadata = await response.json();
+                          
+                          // Set timestamp
+                          document.getElementById('timestamp').textContent = new Date(metadata.lastUpdate).toLocaleString();
+                          
+                          // Update badges
+                          const badges = {
+                              'api': { badge: 'api-badge', updated: metadata.updatedReports.api },
+                              'e2e': { badge: 'e2e-badge', updated: metadata.updatedReports.e2e },
+                              'perf': { badge: 'perf-badge', updated: metadata.updatedReports.performance },
+                              'mobile': { badge: 'mobile-badge', updated: metadata.updatedReports.mobile }
+                          };
+                          
+                          for (const [key, value] of Object.entries(badges)) {
+                              const badgeEl = document.getElementById(value.badge);
+                              if (value.updated) {
+                                  badgeEl.textContent = '✨ New';
+                                  badgeEl.classList.add('new');
+                              } else {
+                                  badgeEl.textContent = '📦 Cached';
+                                  badgeEl.classList.add('cached');
+                              }
+                          }
+                      } catch (error) {
+                          console.error('Failed to load metadata:', error);
+                          document.getElementById('timestamp').textContent = new Date().toLocaleString();
+                          
+                          // Hide all badges if metadata fails
+                          document.querySelectorAll('.badge').forEach(b => b.style.display = 'none');
+                      }
+                  }
 
                   // Check if reports exist and disable cards if not
                   async function checkReports() {
                       const reports = [
-                          { id: 'api-card', path: './api/index.html' },
-                          { id: 'e2e-card', path: './e2e/index.html' },
-                          { id: 'perf-card', path: './performance/summary.html' },
-                          { id: 'mobile-card', path: './mobile/index.html' }
+                          { id: 'api-card', badge: 'api-badge', path: './api/index.html' },
+                          { id: 'e2e-card', badge: 'e2e-badge', path: './e2e/index.html' },
+                          { id: 'perf-card', badge: 'perf-badge', path: './performance/summary.html' },
+                          { id: 'mobile-card', badge: 'mobile-badge', path: './mobile/index.html' }
                       ];
 
                       for (const report of reports) {
@@ -289,25 +437,33 @@ jobs:
                               const response = await fetch(report.path, { method: 'HEAD' });
                               if (!response.ok) {
                                   const card = document.getElementById(report.id);
+                                  const badge = document.getElementById(report.badge);
                                   card.style.opacity = '0.5';
                                   card.style.cursor = 'not-allowed';
+                                  badge.textContent = 'N/A';
+                                  badge.classList.remove('new', 'cached');
                                   card.onclick = (e) => {
                                       e.preventDefault();
-                                      alert('Report not available. This test suite may not have run.');
+                                      alert('Report not available. This test suite may not have run yet.');
                                   };
                               }
                           } catch (error) {
                               const card = document.getElementById(report.id);
+                              const badge = document.getElementById(report.badge);
                               card.style.opacity = '0.5';
                               card.style.cursor = 'not-allowed';
+                              badge.textContent = 'N/A';
+                              badge.classList.remove('new', 'cached');
                               card.onclick = (e) => {
                                   e.preventDefault();
-                                  alert('Report not available. This test suite may not have run.');
+                                  alert('Report not available. This test suite may not have run yet.');
                               };
                           }
                       }
                   }
 
+                  // Initialize
+                  loadMetadata();
                   checkReports();
               </script>
           </body>

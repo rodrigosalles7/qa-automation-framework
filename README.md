@@ -6,9 +6,10 @@
 ![Playwright](https://img.shields.io/badge/Playwright-1.57.0-45ba4b?logo=playwright)
 ![Cypress](https://img.shields.io/badge/Cypress-15.9.0-17202C?logo=cypress)
 ![K6](https://img.shields.io/badge/K6-Latest-7D64FF?logo=k6)
-![Appium](https://img.shields.io/badge/Appium-2.15.0-EE376D?logo=appium)
+![Appium](https://img.shields.io/badge/Appium-3.1.2-EE376D?logo=appium)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript)
+![Security](https://img.shields.io/badge/Security-Dependabot-blue?logo=github)
 
 **A complete test automation monorepo featuring API, E2E, Performance, and Mobile testing**
 
@@ -64,6 +65,8 @@ This monorepo contains a comprehensive test automation framework designed for mo
 - ✅ **Mock API Support** - Tests work in CI environments with blocked APIs
 - ✅ **Cross-Browser Testing** - Chrome, Firefox, Edge support
 - ✅ **Mobile Viewport Testing** - Desktop and mobile viewport configurations
+- ✅ **Security Automation** - Dependabot and security audits configured
+- ✅ **Zero Critical Vulnerabilities** - All dependencies up-to-date and secure
 
 ---
 
@@ -98,20 +101,22 @@ This monorepo contains a comprehensive test automation framework designed for mo
 | Tool | Version | Purpose |
 |------|---------|---------|
 | **K6** | Latest | Load testing tool |
-| **k6-reporter** | Latest | HTML report generation |
+| **k6-html-reporter** | 1.0.5 | HTML report generation |
+
+> **Note:** K6 must be installed globally on your system. The version shown is always the latest stable release. Visit [k6.io](https://k6.io/docs/getting-started/installation/) for installation instructions.
 
 ### Mobile Testing Stack
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Appium** | 2.15.0 | Mobile automation server |
-| **appium-uiautomator2-driver** | 3.0.0 | Android automation |
-| **WebdriverIO** | 8.0.0 | Test framework |
-| **@wdio/cli** | 8.0.0 | WebdriverIO CLI |
-| **@wdio/mocha-framework** | 8.0.0 | Mocha integration |
-| **@wdio/spec-reporter** | 8.0.0 | Console reporter |
-| **@wdio/json-reporter** | 8.0.0 | JSON reporter |
-| **@wdio/junit-reporter** | 8.0.0 | JUnit reporter |
+| **Appium** | 3.1.2 | Mobile automation server |
+| **appium-uiautomator2-driver** | 6.7.11 | Android automation |
+| **WebdriverIO** | 9.23.2 | Test framework |
+| **@wdio/cli** | 9.23.2 | WebdriverIO CLI |
+| **@wdio/mocha-framework** | 9.23.2 | Mocha integration |
+| **@wdio/spec-reporter** | 9.23.2 | Console reporter |
+| **@wdio/json-reporter** | 9.20.0 | JSON reporter |
+| **@wdio/junit-reporter** | 9.20.0 | JUnit reporter |
 | **Mocha** | 11.7.5 | Test runner |
 | **Chai** | 4.3.10 | Assertion library |
 
@@ -206,6 +211,11 @@ Before you begin, ensure you have the following installed:
 | **Java JDK** | 11+ | Mobile tests |
 | **Android Studio** | Latest | Mobile tests |
 
+> **💡 Tip:** Always use the latest stable versions of these tools. Check for updates regularly:
+> - **Node.js:** `node --version` → https://nodejs.org/
+> - **K6:** `k6 version` → https://k6.io/docs/getting-started/installation/
+> - **npm packages:** `npm outdated` (in each module folder)
+
 ---
 
 ### Quick Installation (Script)
@@ -216,7 +226,7 @@ For a quick setup, you can use the automated installation script:
 
 ```bash
 # Clone the repository
-git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
+git clone https://github.com/rodrigosalles7/qa-automation-framework.git
 cd qa-automation-framework
 
 # Make the script executable and run it
@@ -228,7 +238,7 @@ chmod +x setup.sh
 
 ```powershell
 # Clone the repository
-git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
+git clone https://github.com/rodrigosalles7/qa-automation-framework.git
 cd qa-automation-framework
 
 # Run the setup script
@@ -297,7 +307,7 @@ npm --version
 
 ```bash
 # Clone the repository
-git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
+git clone https://github.com/rodrigosalles7/qa-automation-framework.git
 cd qa-automation-framework
 
 # Install all dependencies (root + all modules)
@@ -363,17 +373,26 @@ k6 version
 <summary><b>🪟 Windows</b></summary>
 
 ```powershell
-# Using Chocolatey
+# Using winget (recommended)
+winget install k6 --source winget
+
+# Or using Chocolatey
 choco install k6
 
-# Or using winget
-winget install k6 --source winget
+# Or download MSI installer
+# Visit: https://github.com/grafana/k6/releases/latest
 
 # Verify installation
 k6 version
 ```
 
+**Note:** After installation, restart your terminal for the PATH changes to take effect.
+
 </details>
+
+> 📚 **Official K6 Installation Guide:** https://k6.io/docs/getting-started/installation/
+>
+> For the most up-to-date installation instructions and alternative methods, always refer to the official K6 documentation.
 
 ---
 
@@ -733,6 +752,16 @@ npm run test:report
 
 The performance tests use **K6** to load test the [JSONPlaceholder API](https://jsonplaceholder.typicode.com), a free fake API for testing.
 
+### Prerequisites
+
+**K6 must be installed globally** on your system. See installation instructions:
+- Linux/macOS/Windows: https://k6.io/docs/getting-started/installation/
+
+```bash
+# Verify K6 installation
+k6 version
+```
+
 ### Test Configuration
 
 | Parameter | Value |
@@ -754,15 +783,26 @@ The performance tests use **K6** to load test the [JSONPlaceholder API](https://
 ```bash
 cd performance-tests
 
+# Install dependencies (HTML reporter)
+npm install
+
 # Run load test
 npm test
 
-# Run with custom configuration
-k6 run --vus 100 --duration 1m tests/load-test.js
+# Run smoke test (1 VU, 30s)
+npm run test:smoke
 
-# Run with HTML report generation
-k6 run tests/load-test.js
-# Report auto-generated: summary.html
+# Run load test (10 VUs, 5m)
+npm run test:load
+
+# Run stress test (50 VUs, 10m)
+npm run test:stress
+
+# Run spike test (variable VUs)
+npm run test:spike
+
+# Generate HTML report
+npm run test:report
 ```
 
 ### View Report
@@ -1017,7 +1057,7 @@ The pipeline is configured with:
 
 ---
 
-## 🛠️ Troubleshooting
+## �️ Troubleshooting
 
 <details>
 <summary><b>Playwright browsers not found</b></summary>

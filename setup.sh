@@ -41,7 +41,7 @@ echo "Installing E2E tests dependencies..."
 cd e2e-tests && npm install && cd ..
 
 echo "Installing Performance tests dependencies..."
-cd performance-tests && npm install 2>/dev/null || echo "No package.json in performance-tests" && cd ..
+cd performance-tests && npm install && cd ..
 
 echo "Installing Mobile tests dependencies..."
 cd mobile-tests && npm install && cd ..
@@ -61,16 +61,22 @@ if command -v k6 &> /dev/null; then
 else
     echo -e "${YELLOW}⚠ K6 not found. Install it manually for performance tests:${NC}"
     echo ""
+    echo "  📚 Installation Guide: https://k6.io/docs/getting-started/installation/"
+    echo ""
     echo "  Linux (Ubuntu/Debian):"
     echo "    sudo gpg -k"
     echo "    sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg \\"
     echo "        --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69"
     echo "    echo \"deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main\" | \\"
     echo "        sudo tee /etc/apt/sources.list.d/k6.list"
-    echo "    sudo apt update && sudo apt install k6"
+    echo "    sudo apt-get update && sudo apt-get install k6"
     echo ""
     echo "  macOS:"
     echo "    brew install k6"
+    echo ""
+    echo "  Windows:"
+    echo "    winget install k6 --source winget"
+    echo "    # or: choco install k6"
 fi
 
 echo -e "\n${GREEN}=========================================="

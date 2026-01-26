@@ -1,0 +1,31 @@
+{
+    "name": "performance-tests",
+    "version": "1.0.0",
+    "description": "Performance and load tests with K6",
+    "main": "index.js",
+    "scripts": {
+        "test": "k6 run tests/load-test.js",
+        "test:smoke": "k6 run --vus 1 --duration 30s tests/load-test.js",
+        "test:load": "k6 run --vus 10 --duration 5m tests/load-test.js",
+        "test:stress": "k6 run --vus 50 --duration 10m tests/load-test.js",
+        "test:spike": "k6 run --stage 1m:10,30s:100,1m:10,30s:0 tests/load-test.js",
+        "test:report": "k6 run --out json=results.json tests/load-test.js && k6-to-html results.json",
+        "install:k6": "echo 'K6 must be installed globally. Visit: https://k6.io/docs/getting-started/installation/ for instructions.'",
+        "version:k6": "k6 version",
+        "check:k6": "k6 version || echo 'K6 not found. Please install it from https://k6.io/docs/getting-started/installation/'"
+    },
+    "keywords": [
+        "k6",
+        "performance",
+        "load-testing",
+        "testing"
+    ],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "k6-html-reporter": "^1.0.5"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}
