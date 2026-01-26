@@ -47,6 +47,11 @@ exports.config = {
     // Limitar specs por worker
     specFileRetries: 0,
 
+    // Desabilitar compilação automática de TypeScript
+    autoCompileOpts: {
+        autoCompile: false
+    },
+
     services: ['appium'],
     framework: 'mocha',
 
