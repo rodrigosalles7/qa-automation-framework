@@ -38,8 +38,8 @@ exports.config = {
     bail: 0,
     baseUrl: 'http://localhost',
     waitforTimeout: 30000,
-    connectionRetryTimeout: 120000,
-    connectionRetryCount: 3,
+    connectionRetryTimeout: 30000,
+    connectionRetryCount: 2,
 
     // Parallelization control - 1 test at a time
     maxInstances: 1,
@@ -91,7 +91,7 @@ exports.config = {
     },
 
     before: function () {
-        browser.setTimeout({ 'implicit': 10000 });
+        browser.setTimeout({ 'implicit': 3000 });
     },
 
     afterTest: async function (test, context, { error, passed }) {

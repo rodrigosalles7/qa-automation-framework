@@ -48,7 +48,7 @@ class ProductsPage {
      * Checks if the products page is visible
      */
     async isDisplayed() {
-        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        await this.productsTitle.waitForDisplayed({ timeout: 3000 });
         return await this.productsTitle.isDisplayed();
     }
 
@@ -56,7 +56,7 @@ class ProductsPage {
      * Verifies the page title
      */
     async verifyPageTitle() {
-        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        await this.productsTitle.waitForDisplayed({ timeout: 3000 });
         // The test-PRODUCTS element uses content-desc, not text
         const isDisplayed = await this.productsTitle.isDisplayed();
         return isDisplayed;

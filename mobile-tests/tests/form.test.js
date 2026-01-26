@@ -11,7 +11,7 @@ describe('Task 2 - Form Filling', () => {
             config.testUsers.standard.username,
             config.testUsers.standard.password
         );
-        await browser.pause(2000);
+        await browser.pause(1000);
         const onProducts = await ProductsPage.isDisplayed();
         expect(onProducts, 'Should be on products screen after initial login').to.be.true;
     });
@@ -41,6 +41,16 @@ describe('Task 2 - Form Filling', () => {
     it('Should add product, fill checkout form and complete purchase', async () => {
         await ProductsPage.selectFirstProduct();
         await browser.pause(1500);
+
+        await driver.execute('mobile: scrollGesture', {
+            left: 100,
+            top: 1000,
+            width: 900,
+            height: 1000,
+            direction: 'down',
+            percent: 1.0
+        });
+        await browser.pause(1000);
 
         const addToCartButton = await $('~test-ADD TO CART');
         await addToCartButton.waitForDisplayed({ timeout: 5000 });
@@ -92,6 +102,16 @@ describe('Task 2 - Form Filling', () => {
 
         await ProductsPage.selectFirstProduct();
         await browser.pause(1500);
+
+        await driver.execute('mobile: scrollGesture', {
+            left: 100,
+            top: 1000,
+            width: 900,
+            height: 1000,
+            direction: 'down',
+            percent: 1.0
+        });
+        await browser.pause(1000);
 
         const addToCartButton = await $('~test-ADD TO CART');
         await addToCartButton.waitForDisplayed();

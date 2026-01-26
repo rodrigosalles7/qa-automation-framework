@@ -242,7 +242,7 @@ class CheckoutPage {
             width: 900,
             height: 1000,
             direction: 'down',
-            percent: 3.0
+            percent: 2.0
         });
         await browser.pause(1000);
 
