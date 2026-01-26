@@ -283,7 +283,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: cd mobile-tests && npm test || true
+          script: cd mobile-tests && NODE_OPTIONS='' npm test || true
         continue-on-error: true
 
       - name: Upload Appium Log
