@@ -242,7 +242,11 @@ jobs:
       - name: Install Appium UIAutomator2 driver
         working-directory: ./mobile-tests
         run: |
-          npx appium driver install uiautomator2
+          if npx appium driver list --installed --json 2>/dev/null | grep -q 'uiautomator2'; then
+            echo "uiautomator2 already installed"
+          else
+            npx appium driver install uiautomator2 || echo "⚠️ driver install failed, proceeding"
+          fi
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -258,12 +262,6 @@ jobs:
         run: |
           mkdir -p reports/html reports/json reports/junit screenshots
 
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
       - name: Run Mobile Tests with Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -273,8 +271,9 @@ jobs:
           profile: pixel_5
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          working-directory: ./mobile-tests
           script: |
+            cd mobile-tests
+            npx appium driver install uiautomator2
             npx appium &
             APPIUM_PID=$!
             sleep 10
