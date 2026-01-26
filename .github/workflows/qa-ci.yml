@@ -241,7 +241,9 @@ jobs:
 
       - name: Install Appium UIAutomator2 driver
         working-directory: ./mobile-tests
-        run: npx appium driver install uiautomator2
+        run: |
+          npx appium driver list --installed | grep -q "uiautomator2" \
+            || npx appium driver install uiautomator2
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
