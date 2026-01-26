@@ -1,6 +1,3 @@
-// Import commands.js
-import './commands';
-
 // Configure Cypress
 Cypress.on('uncaught:exception', (err, runnable) => {
     console.error('Uncaught Exception:', err.message);

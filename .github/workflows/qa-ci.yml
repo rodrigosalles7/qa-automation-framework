@@ -105,6 +105,9 @@ jobs:
         working-directory: ./api-tests
         run: npm test
         continue-on-error: true
+        env:
+          CI: true
+          PLAYWRIGHT_TEST_BASE_URL: https://fakestoreapi.com
 
       - name: Upload Playwright Report
         if: always()
