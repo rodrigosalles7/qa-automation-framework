@@ -18,7 +18,7 @@ exports.config = {
 
         platformName: 'Android',
         'appium:deviceName': 'Android Emulator',
-        'appium:platformVersion': '16',
+        // platformVersion removido para aceitar qualquer versão disponível
         'appium:automationName': 'UiAutomator2',
         'appium:app': path.join(process.cwd(), 'apps', 'SauceLabs.apk'),
         'appium:appWaitActivity': 'com.swaglabsmobileapp.MainActivity',
