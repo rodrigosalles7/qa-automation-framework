@@ -239,14 +239,10 @@ jobs:
         working-directory: ./mobile-tests
         run: npm install
 
-      - name: Install Appium UIAutomator2 driver
-        working-directory: ./mobile-tests
+      - name: Install Appium globally
         run: |
-          if npx appium driver list --installed --json 2>/dev/null | grep -q 'uiautomator2'; then
-            echo "uiautomator2 already installed"
-          else
-            npx appium driver install uiautomator2 || echo "⚠️ driver install failed, proceeding"
-          fi
+          npm install -g appium@3.1.2
+          appium driver install uiautomator2
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -269,11 +265,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Start Appium Server
-        working-directory: ./mobile-tests
         run: |
-          npx appium driver install uiautomator2
-          nohup npx appium > appium.log 2>&1 &
-          sleep 10
+          nohup appium server \
+            --port=4723 \
+            --address=127.0.0.1 \
+            --relaxed-security \
+            2>&1 > appium.log &
+          sleep 5
 
       - name: Run Mobile Tests with Emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -284,8 +282,18 @@ jobs:
           profile: pixel_5
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
           script: cd mobile-tests && npm test || true
         continue-on-error: true
+
+      - name: Upload Appium Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-log
+          path: appium.log
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Generate HTML Mobile Report
         if: always()
