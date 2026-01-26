@@ -59,7 +59,6 @@ class ProductsPage {
         await this.productsTitle.waitForDisplayed({ timeout: 10000 });
         // O elemento test-PRODUCTS usa content-desc, não text
         const isDisplayed = await this.productsTitle.isDisplayed();
-        console.log(`📋 Elemento PRODUCTS está visível: ${isDisplayed}`);
         return isDisplayed;
     }
 
@@ -69,7 +68,6 @@ class ProductsPage {
     async openMenu() {
         await this.menuButton.waitForDisplayed({ timeout: 10000 });
         await this.menuButton.click();
-        console.log(`📱 Menu aberto`);
         await browser.pause(1000);
     }
 
@@ -79,7 +77,6 @@ class ProductsPage {
     async openCart() {
         await this.cartButton.waitForDisplayed({ timeout: 10000 });
         await this.cartButton.click();
-        console.log(`🛒 Carrinho aberto`);
     }
 
     /**
@@ -89,7 +86,6 @@ class ProductsPage {
         await this.openMenu();
         await this.logoutButton.waitForDisplayed({ timeout: 10000 });
         await this.logoutButton.click();
-        console.log(`👋 Logout realizado`);
         await browser.pause(2000);
     }
 
@@ -106,7 +102,6 @@ class ProductsPage {
      */
     async hasProducts() {
         const count = await this.getProductCount();
-        console.log(`📦 Produtos encontrados: ${count}`);
         return count > 0;
     }
 
@@ -118,7 +113,6 @@ class ProductsPage {
         if (products.length > index) {
             await products[index].waitForDisplayed({ timeout: 10000 });
             await products[index].click();
-            console.log(`🔍 Produto ${index} selecionado`);
         } else {
             throw new Error(`Produto com índice ${index} não encontrado`);
         }
@@ -145,7 +139,6 @@ class ProductsPage {
         try {
             if (this.cartBadge.isDisplayed()) {
                 const count = this.cartBadge.getText();
-                console.log(`🛒 Itens no carrinho: ${count}`);
                 return parseInt(count);
             }
             return 0;
@@ -166,7 +159,6 @@ class ProductsPage {
      */
     openFilter() {
         MobileHelpers.clickElement(this.filterButton);
-        console.log(`🔽 Filtro aberto`);
     }
 
     /**
@@ -190,11 +182,6 @@ class ProductsPage {
         const titleVisible = this.productsTitle.isDisplayed();
         const hasProducts = this.hasProducts();
         const menuVisible = this.menuButton.isDisplayed();
-
-        console.log(`✅ Tela de produtos verificada:
-            - Título visível: ${titleVisible}
-            - Produtos disponíveis: ${hasProducts}
-            - Menu visível: ${menuVisible}`);
 
         return titleVisible && hasProducts && menuVisible;
     }

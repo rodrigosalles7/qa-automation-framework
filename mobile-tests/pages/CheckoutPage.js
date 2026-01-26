@@ -88,7 +88,6 @@ class CheckoutPage {
         await this.fullNameField.waitForDisplayed({ timeout: 10000 });
         await this.fullNameField.clearValue();
         await this.fullNameField.setValue(fullName);
-        console.log(`✏️ Nome preenchido: ${fullName}`);
     }
 
     /**
@@ -98,7 +97,6 @@ class CheckoutPage {
         await this.lastNameField.waitForDisplayed({ timeout: 10000 });
         await this.lastNameField.clearValue();
         await this.lastNameField.setValue(lastName);
-        console.log(`✏️ Sobrenome preenchido: ${lastName}`);
     }
 
     /**
@@ -108,14 +106,12 @@ class CheckoutPage {
         await this.zipCodeField.waitForDisplayed({ timeout: 10000 });
         await this.zipCodeField.clearValue();
         await this.zipCodeField.setValue(zipCode);
-        console.log(`✏️ CEP preenchido: ${zipCode}`);
     }
 
     /**
      * Preenche todos os campos do formulário
      */
     async fillCheckoutForm(fullName, lastName, zipCode) {
-        console.log(`📝 Preenchendo formulário de checkout...`);
         await this.fillFullName(fullName);
         await this.fillLastName(lastName);
         await this.fillZipCode(zipCode);
@@ -134,7 +130,6 @@ class CheckoutPage {
         await browser.pause(500);
         await this.continueButton.waitForDisplayed({ timeout: 10000 });
         await this.continueButton.click();
-        console.log(`➡️ Botão Continue clicado`);
     }
 
     /**
@@ -142,7 +137,6 @@ class CheckoutPage {
      */
     clickCancel() {
         MobileHelpers.clickElement(this.cancelButton);
-        console.log(`❌ Checkout cancelado`);
     }
 
     /**
@@ -163,7 +157,6 @@ class CheckoutPage {
     getErrorMessageText() {
         MobileHelpers.waitForElement(this.errorMessageText);
         const errorText = this.errorMessageText.getText();
-        console.log(`❌ Erro no checkout: ${errorText}`);
         return errorText;
     }
 
@@ -205,7 +198,6 @@ class CheckoutPage {
     getTax() {
         const text = MobileHelpers.getElementText(this.tax);
         const value = text.replace('Tax: $', '').trim();
-        console.log(`💰 Imposto: $${value}`);
         return parseFloat(value);
     }
 
@@ -256,7 +248,6 @@ class CheckoutPage {
 
         await this.finishButton.waitForDisplayed({ timeout: 10000 });
         await this.finishButton.click();
-        console.log(`✅ Finalizando compra...`);
     }
 
     // Ações - Checkout Complete
@@ -290,7 +281,6 @@ class CheckoutPage {
      */
     clickBackHome() {
         MobileHelpers.clickElement(this.backHomeButton);
-        console.log(`🏠 Voltando para home...`);
     }
 
     /**
@@ -299,10 +289,6 @@ class CheckoutPage {
     verifyCheckoutComplete() {
         const headerVisible = this.completeHeader.isDisplayed();
         const backHomeVisible = this.backHomeButton.isDisplayed();
-
-        console.log(`✅ Checkout completo verificado:
-            - Header visível: ${headerVisible}
-            - Botão Back Home visível: ${backHomeVisible}`);
 
         return headerVisible && backHomeVisible;
     }
@@ -321,7 +307,6 @@ class CheckoutPage {
         this.fullNameField.clearValue();
         this.lastNameField.clearValue();
         this.zipCodeField.clearValue();
-        console.log(`🧹 Formulário limpo`);
     }
 
     /**

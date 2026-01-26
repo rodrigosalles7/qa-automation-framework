@@ -103,16 +103,6 @@ exports.config = {
             await browser.saveScreenshot(`./screenshots/error-${timestamp}.png`);
             console.log(`📸 Screenshot de erro salvo: error-${timestamp}.png`);
         }
-
-        // // Força o fechamento do app após cada teste
-        // try {
-        //     if (browser.isAndroid) {
-        //         await browser.terminateApp('com.swaglabsmobileapp');
-        //         console.log('📱 App fechado após o teste');
-        //     }
-        // } catch (e) {
-        //     console.log('⚠️ Erro ao fechar app:', e.message);
-        // }
     },
 
     onComplete: function (exitCode) {

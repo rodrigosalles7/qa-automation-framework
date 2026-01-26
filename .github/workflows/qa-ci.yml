@@ -212,7 +212,7 @@ jobs:
           name: performance-html-report
           path: performance-tests/summary.html
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: ignore
 
   mobile-tests:
     name: Mobile Tests (Appium)

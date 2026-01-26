@@ -47,7 +47,6 @@ class LoginPage {
         await this.usernameField.waitForDisplayed({ timeout: 10000 });
         await this.usernameField.clearValue();
         await this.usernameField.setValue(username);
-        console.log(`✏️ Username preenchido: ${username}`);
     }
 
     /**
@@ -57,7 +56,6 @@ class LoginPage {
         await this.passwordField.waitForDisplayed({ timeout: 10000 });
         await this.passwordField.clearValue();
         await this.passwordField.setValue(password);
-        console.log(`✏️ Password preenchido`);
     }
 
     /**
@@ -74,14 +72,12 @@ class LoginPage {
         }
         await this.loginButton.waitForDisplayed({ timeout: 10000 });
         await this.loginButton.click();
-        console.log(`🖱️ Botão de login clicado`);
     }
 
     /**
      * Realiza o login completo
      */
     async login(username, password) {
-        console.log(`🔐 Fazendo login com usuário: ${username}`);
         await this.fillUsername(username);
         await this.fillPassword(password);
         await this.clickLoginButton();
@@ -105,7 +101,6 @@ class LoginPage {
     async getErrorMessageText() {
         await this.errorMessageText.waitForDisplayed({ timeout: 5000 });
         const errorText = await this.errorMessageText.getText();
-        console.log(`❌ Mensagem de erro: ${errorText}`);
         return errorText;
     }
 
@@ -123,7 +118,6 @@ class LoginPage {
     clearFields() {
         this.usernameField.clearValue();
         this.passwordField.clearValue();
-        console.log(`🧹 Campos limpos`);
     }
 
     /**
