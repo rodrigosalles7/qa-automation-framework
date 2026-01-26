@@ -1,0 +1,327 @@
+name: Deploy Test Reports to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["QA CI Pipeline"]
+    types:
+      - completed
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Reports to GitHub Pages
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create reports directory
+        run: |
+          mkdir -p reports
+          mkdir -p reports/api
+          mkdir -p reports/e2e
+          mkdir -p reports/performance
+          mkdir -p reports/mobile
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+        continue-on-error: true
+
+      - name: Organize artifacts
+        run: |
+          # API Reports
+          if [ -d "artifacts/api-playwright-report" ]; then
+            cp -r artifacts/api-playwright-report/* reports/api/ || true
+            echo "✅ API report copied"
+          fi
+
+          # E2E Reports
+          if [ -d "artifacts/e2e-cucumber-report" ]; then
+            cp -r artifacts/e2e-cucumber-report/* reports/e2e/ || true
+            echo "✅ E2E report copied"
+          fi
+
+          # Performance Reports
+          if [ -d "artifacts/performance-html-report" ]; then
+            cp -r artifacts/performance-html-report/* reports/performance/ || true
+            echo "✅ Performance report copied"
+          fi
+
+          # Mobile Reports
+          if [ -d "artifacts/mobile-test-report" ]; then
+            cp -r artifacts/mobile-test-report/* reports/mobile/ || true
+            echo "✅ Mobile report copied"
+          fi
+
+          ls -la reports/
+
+      - name: Create index page
+        run: |
+          cat > reports/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>QA Test Reports</title>
+              <style>
+                  * {
+                      margin: 0;
+                      padding: 0;
+                      box-sizing: border-box;
+                  }
+
+                  body {
+                      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      min-height: 100vh;
+                      display: flex;
+                      justify-content: center;
+                      align-items: center;
+                      padding: 20px;
+                  }
+
+                  .container {
+                      background: white;
+                      border-radius: 20px;
+                      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                      padding: 40px;
+                      max-width: 900px;
+                      width: 100%;
+                  }
+
+                  h1 {
+                      color: #333;
+                      font-size: 2.5rem;
+                      margin-bottom: 10px;
+                      text-align: center;
+                  }
+
+                  .subtitle {
+                      color: #666;
+                      text-align: center;
+                      margin-bottom: 40px;
+                      font-size: 1.1rem;
+                  }
+
+                  .info-banner {
+                      background: #f0f4ff;
+                      border-left: 4px solid #667eea;
+                      padding: 15px 20px;
+                      margin-bottom: 30px;
+                      border-radius: 8px;
+                  }
+
+                  .info-banner p {
+                      color: #555;
+                      margin: 5px 0;
+                      font-size: 0.95rem;
+                  }
+
+                  .info-banner strong {
+                      color: #333;
+                  }
+
+                  .reports-grid {
+                      display: grid;
+                      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                      gap: 20px;
+                      margin-bottom: 30px;
+                  }
+
+                  .report-card {
+                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      border-radius: 15px;
+                      padding: 30px 20px;
+                      text-align: center;
+                      transition: transform 0.3s ease, box-shadow 0.3s ease;
+                      cursor: pointer;
+                      text-decoration: none;
+                      color: white;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      min-height: 180px;
+                  }
+
+                  .report-card:hover {
+                      transform: translateY(-5px);
+                      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                  }
+
+                  .report-card.api {
+                      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                  }
+
+                  .report-card.e2e {
+                      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                  }
+
+                  .report-card.performance {
+                      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+                  }
+
+                  .report-card.mobile {
+                      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+                  }
+
+                  .icon {
+                      font-size: 3rem;
+                      margin-bottom: 15px;
+                  }
+
+                  .report-title {
+                      font-size: 1.5rem;
+                      font-weight: 600;
+                      margin-bottom: 5px;
+                  }
+
+                  .report-description {
+                      font-size: 0.9rem;
+                      opacity: 0.9;
+                  }
+
+                  .footer {
+                      text-align: center;
+                      color: #666;
+                      margin-top: 30px;
+                      padding-top: 20px;
+                      border-top: 2px solid #eee;
+                  }
+
+                  .footer a {
+                      color: #667eea;
+                      text-decoration: none;
+                  }
+
+                  .footer a:hover {
+                      text-decoration: underline;
+                  }
+
+                  @media (max-width: 600px) {
+                      .container {
+                          padding: 30px 20px;
+                      }
+
+                      h1 {
+                          font-size: 2rem;
+                      }
+
+                      .reports-grid {
+                          grid-template-columns: 1fr;
+                      }
+                  }
+              </style>
+          </head>
+          <body>
+              <div class="container">
+                  <h1>🎯 QA Test Reports</h1>
+                  <p class="subtitle">Select a test suite to view the detailed report</p>
+
+                  <div class="info-banner">
+                      <p><strong>Repository:</strong> qa-automation-framework</p>
+                      <p><strong>Last Updated:</strong> <span id="timestamp"></span></p>
+                      <p><strong>Workflow:</strong> QA CI Pipeline</p>
+                  </div>
+
+                  <div class="reports-grid">
+                      <a href="./api/index.html" class="report-card api" id="api-card">
+                          <div class="icon">🔌</div>
+                          <div class="report-title">API Tests</div>
+                          <div class="report-description">Playwright API Testing</div>
+                      </a>
+
+                      <a href="./e2e/index.html" class="report-card e2e" id="e2e-card">
+                          <div class="icon">🌐</div>
+                          <div class="report-title">E2E Tests</div>
+                          <div class="report-description">Cypress + Cucumber</div>
+                      </a>
+
+                      <a href="./performance/summary.html" class="report-card performance" id="perf-card">
+                          <div class="icon">⚡</div>
+                          <div class="report-title">Performance</div>
+                          <div class="report-description">K6 Load Testing</div>
+                      </a>
+
+                      <a href="./mobile/index.html" class="report-card mobile" id="mobile-card">
+                          <div class="icon">📱</div>
+                          <div class="report-title">Mobile Tests</div>
+                          <div class="report-description">Appium Testing</div>
+                      </a>
+                  </div>
+
+                  <div class="footer">
+                      <p>Generated by <strong>GitHub Actions</strong></p>
+                      <p><a href="https://github.com/${{ github.repository }}" target="_blank">View Repository</a></p>
+                  </div>
+              </div>
+
+              <script>
+                  // Set timestamp
+                  document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+                  // Check if reports exist and disable cards if not
+                  async function checkReports() {
+                      const reports = [
+                          { id: 'api-card', path: './api/index.html' },
+                          { id: 'e2e-card', path: './e2e/index.html' },
+                          { id: 'perf-card', path: './performance/summary.html' },
+                          { id: 'mobile-card', path: './mobile/index.html' }
+                      ];
+
+                      for (const report of reports) {
+                          try {
+                              const response = await fetch(report.path, { method: 'HEAD' });
+                              if (!response.ok) {
+                                  const card = document.getElementById(report.id);
+                                  card.style.opacity = '0.5';
+                                  card.style.cursor = 'not-allowed';
+                                  card.onclick = (e) => {
+                                      e.preventDefault();
+                                      alert('Report not available. This test suite may not have run.');
+                                  };
+                              }
+                          } catch (error) {
+                              const card = document.getElementById(report.id);
+                              card.style.opacity = '0.5';
+                              card.style.cursor = 'not-allowed';
+                              card.onclick = (e) => {
+                                  e.preventDefault();
+                                  alert('Report not available. This test suite may not have run.');
+                              };
+                          }
+                      }
+                  }
+
+                  checkReports();
+              </script>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './reports'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
