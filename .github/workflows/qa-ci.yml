@@ -280,10 +280,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             cd mobile-tests
-            npx appium driver install uiautomator2
-            npx appium &
-            APPIUM_PID=$!
-            sleep 10
+            npx appium driver install uiautomator2 && \
+            npx appium & \
+            APPIUM_PID=$! && \
+            sleep 10 && \
             npm test || true
             kill $APPIUM_PID || true
         continue-on-error: true
