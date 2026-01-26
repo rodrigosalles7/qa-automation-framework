@@ -35,57 +35,65 @@ class LoginPage {
     /**
      * Verifica se a página de login está visível
      */
-    isDisplayed() {
-        MobileHelpers.waitForElement(this.loginContainer);
-        return this.loginContainer.isDisplayed();
+    async isDisplayed() {
+        await this.loginContainer.waitForDisplayed({ timeout: 10000 });
+        return await this.loginContainer.isDisplayed();
     }
 
     /**
      * Preenche o campo de usuário
      */
-    fillUsername(username) {
-        MobileHelpers.waitForElement(this.usernameField);
-        this.usernameField.clearValue();
-        this.usernameField.setValue(username);
+    async fillUsername(username) {
+        await this.usernameField.waitForDisplayed({ timeout: 10000 });
+        await this.usernameField.clearValue();
+        await this.usernameField.setValue(username);
         console.log(`✏️ Username preenchido: ${username}`);
     }
 
     /**
      * Preenche o campo de senha
      */
-    fillPassword(password) {
-        MobileHelpers.waitForElement(this.passwordField);
-        this.passwordField.clearValue();
-        this.passwordField.setValue(password);
+    async fillPassword(password) {
+        await this.passwordField.waitForDisplayed({ timeout: 10000 });
+        await this.passwordField.clearValue();
+        await this.passwordField.setValue(password);
         console.log(`✏️ Password preenchido`);
     }
 
     /**
      * Clica no botão de login
      */
-    clickLoginButton() {
-        MobileHelpers.hideKeyboard();
-        MobileHelpers.clickElement(this.loginButton);
+    async clickLoginButton() {
+        try {
+            const isKeyboardShown = await browser.isKeyboardShown();
+            if (isKeyboardShown) {
+                await browser.hideKeyboard();
+            }
+        } catch (e) {
+            // Teclado pode não estar visível
+        }
+        await this.loginButton.waitForDisplayed({ timeout: 10000 });
+        await this.loginButton.click();
         console.log(`🖱️ Botão de login clicado`);
     }
 
     /**
      * Realiza o login completo
      */
-    login(username, password) {
+    async login(username, password) {
         console.log(`🔐 Fazendo login com usuário: ${username}`);
-        this.fillUsername(username);
-        this.fillPassword(password);
-        this.clickLoginButton();
+        await this.fillUsername(username);
+        await this.fillPassword(password);
+        await this.clickLoginButton();
     }
 
     /**
      * Verifica se a mensagem de erro está visível
      */
-    isErrorMessageDisplayed() {
+    async isErrorMessageDisplayed() {
         try {
-            MobileHelpers.waitForElement(this.errorMessage, 5000);
-            return this.errorMessage.isDisplayed();
+            await this.errorMessage.waitForDisplayed({ timeout: 5000 });
+            return await this.errorMessage.isDisplayed();
         } catch (error) {
             return false;
         }
@@ -94,9 +102,9 @@ class LoginPage {
     /**
      * Obtém o texto da mensagem de erro
      */
-    getErrorMessageText() {
-        MobileHelpers.waitForElement(this.errorMessageText);
-        const errorText = this.errorMessageText.getText();
+    async getErrorMessageText() {
+        await this.errorMessageText.waitForDisplayed({ timeout: 5000 });
+        const errorText = await this.errorMessageText.getText();
         console.log(`❌ Mensagem de erro: ${errorText}`);
         return errorText;
     }

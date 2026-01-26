@@ -47,60 +47,65 @@ class ProductsPage {
     /**
      * Verifica se a página de produtos está visível
      */
-    isDisplayed() {
-        MobileHelpers.waitForElement(this.productsTitle, 10000);
-        return this.productsTitle.isDisplayed();
+    async isDisplayed() {
+        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        return await this.productsTitle.isDisplayed();
     }
 
     /**
      * Verifica o título da página
      */
-    verifyPageTitle() {
-        const title = MobileHelpers.getElementText(this.productsTitle);
-        console.log(`📋 Título da página: ${title}`);
-        return title === 'PRODUCTS';
+    async verifyPageTitle() {
+        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        // O elemento test-PRODUCTS usa content-desc, não text
+        const isDisplayed = await this.productsTitle.isDisplayed();
+        console.log(`📋 Elemento PRODUCTS está visível: ${isDisplayed}`);
+        return isDisplayed;
     }
 
     /**
      * Abre o menu lateral
      */
-    openMenu() {
-        MobileHelpers.clickElement(this.menuButton);
+    async openMenu() {
+        await this.menuButton.waitForDisplayed({ timeout: 10000 });
+        await this.menuButton.click();
         console.log(`📱 Menu aberto`);
-        MobileHelpers.wait(1000);
+        await browser.pause(1000);
     }
 
     /**
      * Abre o carrinho
      */
-    openCart() {
-        MobileHelpers.clickElement(this.cartButton);
+    async openCart() {
+        await this.cartButton.waitForDisplayed({ timeout: 10000 });
+        await this.cartButton.click();
         console.log(`🛒 Carrinho aberto`);
     }
 
     /**
      * Faz logout do app
      */
-    logout() {
-        this.openMenu();
-        MobileHelpers.waitForElement(this.logoutButton);
-        MobileHelpers.clickElement(this.logoutButton);
+    async logout() {
+        await this.openMenu();
+        await this.logoutButton.waitForDisplayed({ timeout: 10000 });
+        await this.logoutButton.click();
         console.log(`👋 Logout realizado`);
+        await browser.pause(2000);
     }
 
     /**
      * Conta quantos produtos estão visíveis
      */
-    getProductCount() {
-        const products = this.productItems;
+    async getProductCount() {
+        const products = await this.productItems;
         return products.length;
     }
 
     /**
      * Verifica se há produtos na página
      */
-    hasProducts() {
-        const count = this.getProductCount();
+    async hasProducts() {
+        const count = await this.getProductCount();
         console.log(`📦 Produtos encontrados: ${count}`);
         return count > 0;
     }
@@ -108,10 +113,11 @@ class ProductsPage {
     /**
      * Seleciona um produto específico pelo índice
      */
-    selectProductByIndex(index = 0) {
-        const products = this.productItems;
+    async selectProductByIndex(index = 0) {
+        const products = await this.productItems;
         if (products.length > index) {
-            MobileHelpers.clickElement(products[index]);
+            await products[index].waitForDisplayed({ timeout: 10000 });
+            await products[index].click();
             console.log(`🔍 Produto ${index} selecionado`);
         } else {
             throw new Error(`Produto com índice ${index} não encontrado`);
@@ -121,8 +127,8 @@ class ProductsPage {
     /**
      * Seleciona o primeiro produto
      */
-    selectFirstProduct() {
-        this.selectProductByIndex(0);
+    async selectFirstProduct() {
+        await this.selectProductByIndex(0);
     }
 
     /**

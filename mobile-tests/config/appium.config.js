@@ -35,12 +35,12 @@ module.exports = {
     // Credenciais de teste
     testUsers: {
         standard: {
-            username: 'bob@example.com',
-            password: '10203040',
+            username: 'standard_user',
+            password: 'secret_sauce',
         },
         locked: {
-            username: 'alice@example.com',
-            password: '10203040',
+            username: 'locked_out_user',
+            password: 'secret_sauce',
         },
         invalid: {
             username: 'invalid@example.com',

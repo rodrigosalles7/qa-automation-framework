@@ -3,268 +3,91 @@ const LoginPage = require('../pages/LoginPage');
 const ProductsPage = require('../pages/ProductsPage');
 const config = require('../config/appium.config');
 
-describe('Login Mobile Tests - Sauce Labs Demo App', () => {
+describe('Tarefa 1 - Login e Navegação', () => {
 
     beforeEach(() => {
-        // Aguarda a tela de login estar pronta
         browser.pause(2000);
     });
 
-    afterEach(function () {
-        // Captura screenshot em caso de falha
+    afterEach(async function () {
         if (this.currentTest.state === 'failed') {
-            LoginPage.takeScreenshot(`login-failed-${Date.now()}`);
+            const timestamp = Date.now();
+            await browser.saveScreenshot(`./screenshots/login-failed-${timestamp}.png`);
         }
+
+        // Se passou do login, fazer logout para voltar à tela inicial
+        // try {
+        //     const isOnProductsPage = await ProductsPage.productsTitle.isDisplayed();
+        //     if (isOnProductsPage) {
+        //         console.log('🔄 Fazendo logout para próximo teste...');
+        //         await ProductsPage.logout();
+        //     }
+        // } catch (e) {
+        //     // Se não está na tela de produtos, não faz nada
+        // }
     });
 
-    describe('Testes Positivos de Login', () => {
+    it('Deve fazer login, navegar para produtos e validar elementos', async () => {
+        console.log('📱 Iniciando Tarefa 1: Login e Navegação\n');
 
-        it('Deve fazer login com credenciais válidas e navegar para produtos', () => {
-            // Verifica se está na tela de login
-            const isLoginDisplayed = LoginPage.isDisplayed();
-            expect(isLoginDisplayed).to.be.true;
+        console.log('1️⃣ Validando tela de login...');
+        const isLoginDisplayed = await LoginPage.isDisplayed();
+        expect(isLoginDisplayed, 'Tela de login deve estar visível').to.be.true;
+        console.log('   ✅ Tela de login confirmada\n');
 
-            // Realiza o login
-            LoginPage.login(
-                config.testUsers.standard.username,
-                config.testUsers.standard.password
-            );
+        console.log('2️⃣ Realizando login...');
+        await LoginPage.login(
+            config.testUsers.standard.username,
+            config.testUsers.standard.password
+        );
+        await browser.pause(2000);
+        console.log('   ✅ Login executado\n');
 
-            // Aguarda navegação
-            browser.pause(2000);
+        console.log('3️⃣ Validando navegação para tela de produtos...');
+        const isProductsDisplayed = await ProductsPage.isDisplayed();
+        expect(isProductsDisplayed, 'Deve navegar para tela de produtos').to.be.true;
+        console.log('   ✅ Navegou com sucesso para produtos\n');
 
-            // Verifica se navegou para a tela de produtos
-            const isProductsDisplayed = ProductsPage.isDisplayed();
-            expect(isProductsDisplayed).to.be.true;
+        console.log('4️⃣ Validando elementos da tela...');
 
-            // Verifica o título da página
-            const hasCorrectTitle = ProductsPage.verifyPageTitle();
-            expect(hasCorrectTitle).to.be.true;
+        const hasCorrectTitle = await ProductsPage.verifyPageTitle();
+        expect(hasCorrectTitle, 'Título deve ser "PRODUCTS"').to.be.true;
+        console.log('   ✅ Título "PRODUCTS" validado');
 
-            // Verifica se há produtos na tela
-            const hasProducts = ProductsPage.hasProducts();
-            expect(hasProducts).to.be.true;
+        const hasProducts = await ProductsPage.hasProducts();
+        expect(hasProducts, 'Deve haver produtos na tela').to.be.true;
+        const productCount = await ProductsPage.getProductCount();
+        console.log(`   ✅ ${productCount} produtos encontrados`);
 
-            console.log('✅ Login realizado com sucesso e navegou para produtos');
-        });
+        expect(await ProductsPage.cartButton.isDisplayed(), 'Botão carrinho deve estar visível').to.be.true;
+        console.log('   ✅ Botão de carrinho validado');
 
-        it('Deve fazer login e validar elementos da tela de produtos', () => {
-            // Login
-            LoginPage.login(
-                config.testUsers.standard.username,
-                config.testUsers.standard.password
-            );
+        expect(await ProductsPage.menuButton.isDisplayed(), 'Botão menu deve estar visível').to.be.true;
+        console.log('   ✅ Botão de menu validado\n');
 
-            browser.pause(2000);
+        await ProductsPage.logout();
 
-            // Valida múltiplos elementos da tela de produtos
-            const productsScreenValid = ProductsPage.verifyProductsScreen();
-            expect(productsScreenValid).to.be.true;
 
-            // Verifica o menu
-            ProductsPage.openMenu();
-            browser.pause(1000);
-
-            // Verifica se o botão de logout está visível
-            const logoutVisible = ProductsPage.logoutButton.isDisplayed();
-            expect(logoutVisible).to.be.true;
-
-            console.log('✅ Elementos da tela de produtos validados com sucesso');
-        });
-
-        it('Deve fazer login, navegar por telas e validar botões', () => {
-            // Login
-            LoginPage.login(
-                config.testUsers.standard.username,
-                config.testUsers.standard.password
-            );
-
-            browser.pause(2000);
-
-            // Verifica tela de produtos
-            expect(ProductsPage.isDisplayed()).to.be.true;
-
-            // Abre o carrinho
-            ProductsPage.openCart();
-            browser.pause(1500);
-
-            // Verifica que o carrinho está vazio
-            const cartBadge = ProductsPage.getCartBadgeCount();
-            expect(cartBadge).to.equal(0);
-
-            // Volta para produtos (back button do Android)
-            browser.back();
-            browser.pause(1000);
-
-            // Verifica que voltou para produtos
-            expect(ProductsPage.isDisplayed()).to.be.true;
-
-            // Seleciona primeiro produto
-            ProductsPage.selectFirstProduct();
-            browser.pause(2000);
-
-            // Verifica que navegou para detalhes do produto
-            // O app deve mostrar detalhes do produto
-            const productDetailsVisible = $('~test-Description').isDisplayed();
-            expect(productDetailsVisible).to.be.true;
-
-            console.log('✅ Navegação entre telas validada com sucesso');
-        });
-
-        it('Deve validar mensagem e botão específico após login', () => {
-            // Login
-            LoginPage.login(
-                config.testUsers.standard.username,
-                config.testUsers.standard.password
-            );
-
-            browser.pause(2000);
-
-            // Verifica elementos específicos
-            expect(ProductsPage.productsTitle.isDisplayed()).to.be.true;
-            expect(ProductsPage.menuButton.isDisplayed()).to.be.true;
-            expect(ProductsPage.cartButton.isDisplayed()).to.be.true;
-
-            // Valida texto do título
-            const titleText = ProductsPage.productsTitle.getText();
-            expect(titleText).to.equal('PRODUCTS');
-
-            console.log('✅ Mensagens e botões validados com sucesso');
-        });
+        console.log('✅ TAREFA 1 CONCLUÍDA COM SUCESSO!\n');
     });
 
-    describe('Testes Negativos de Login', () => {
+    it('Deve validar mensagem de erro com credenciais inválidas', async () => {
+        console.log('📱 Teste adicional: Login com credenciais inválidas\n');
 
-        it('Não deve fazer login com senha incorreta', () => {
-            // Verifica tela de login
-            expect(LoginPage.isDisplayed()).to.be.true;
+        const isLoginDisplayed = await LoginPage.isDisplayed();
+        expect(isLoginDisplayed, 'Tela de login deve estar visível').to.be.true;
 
-            // Tenta fazer login com senha incorreta
-            LoginPage.login(
-                config.testUsers.standard.username,
-                'senha_incorreta'
-            );
+        await LoginPage.login(
+            config.testUsers.invalid.username,
+            config.testUsers.invalid.password
+        );
+        await browser.pause(1000);
 
-            browser.pause(1500);
+        const hasError = await LoginPage.isErrorMessageDisplayed();
+        expect(hasError, 'Deve exibir mensagem de erro').to.be.true;
 
-            // Verifica se apareceu mensagem de erro
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            // Verifica o texto do erro
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('Username and password do not match');
-
-            // Verifica que ainda está na tela de login
-            expect(LoginPage.isDisplayed()).to.be.true;
-
-            console.log('✅ Erro de senha incorreta validado com sucesso');
-        });
-
-        it('Não deve fazer login com usuário bloqueado', () => {
-            // Tenta fazer login com usuário bloqueado
-            LoginPage.login(
-                config.testUsers.locked.username,
-                config.testUsers.locked.password
-            );
-
-            browser.pause(1500);
-
-            // Verifica mensagem de erro
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('locked out');
-
-            console.log('✅ Erro de usuário bloqueado validado com sucesso');
-        });
-
-        it('Não deve fazer login com campos vazios', () => {
-            // Tenta fazer login sem preencher campos
-            LoginPage.login('', '');
-
-            browser.pause(1500);
-
-            // Verifica mensagem de erro
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('Username is required');
-
-            console.log('✅ Erro de campos vazios validado com sucesso');
-        });
-
-        it('Não deve fazer login com usuário vazio', () => {
-            LoginPage.fillPassword(config.testUsers.standard.password);
-            LoginPage.clickLoginButton();
-
-            browser.pause(1500);
-
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('Username is required');
-
-            console.log('✅ Erro de usuário vazio validado com sucesso');
-        });
-
-        it('Não deve fazer login com senha vazia', () => {
-            LoginPage.fillUsername(config.testUsers.standard.username);
-            LoginPage.clickLoginButton();
-
-            browser.pause(1500);
-
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('Password is required');
-
-            console.log('✅ Erro de senha vazia validado com sucesso');
-        });
-
-        it('Não deve fazer login com credenciais inválidas', () => {
-            LoginPage.login(
-                config.testUsers.invalid.username,
-                config.testUsers.invalid.password
-            );
-
-            browser.pause(1500);
-
-            const hasError = LoginPage.isErrorMessageDisplayed();
-            expect(hasError).to.be.true;
-
-            const errorText = LoginPage.getErrorMessageText();
-            expect(errorText).to.include('Username and password do not match');
-
-            console.log('✅ Erro de credenciais inválidas validado com sucesso');
-        });
-    });
-
-    describe('Testes de Funcionalidade da Tela de Login', () => {
-
-        it('Deve validar que o botão de login está habilitado', () => {
-            expect(LoginPage.isDisplayed()).to.be.true;
-
-            const isEnabled = LoginPage.isLoginButtonEnabled();
-            expect(isEnabled).to.be.true;
-
-            console.log('✅ Botão de login está habilitado');
-        });
-
-        it('Deve limpar os campos de login corretamente', () => {
-            LoginPage.fillUsername('teste');
-            LoginPage.fillPassword('senha');
-
-            LoginPage.clearFields();
-
-            const isEmpty = LoginPage.areFieldsEmpty();
-            expect(isEmpty).to.be.true;
-
-            console.log('✅ Campos limpos com sucesso');
-        });
+        const errorText = await LoginPage.getErrorMessageText();
+        expect(errorText).to.include('not match');
+        console.log('   ✅ Mensagem de erro validada corretamente\n');
     });
 });

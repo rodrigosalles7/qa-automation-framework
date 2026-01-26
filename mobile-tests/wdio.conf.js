@@ -1,127 +1,109 @@
 const path = require('path');
 
 exports.config = {
-    // ====================
     // Runner Configuration
-    // ====================
     runner: 'local',
     port: 4723,
 
-    // ==================
     // Specify Test Files
-    // ==================
     specs: [
         './tests/**/*.test.js'
     ],
     exclude: [],
 
-    // ============
-    // Capabilities
-    // ============
+    // Capabilities - Configuração do dispositivo/app
     capabilities: [{
+        // Limita a 1 instância por capability
+        maxInstances: 1,
+
         platformName: 'Android',
         'appium:deviceName': 'Android Emulator',
-        'appium:platformVersion': '13.0',
+        'appium:platformVersion': '16',
         'appium:automationName': 'UiAutomator2',
         'appium:app': path.join(process.cwd(), 'apps', 'SauceLabs.apk'),
         'appium:appWaitActivity': 'com.swaglabsmobileapp.MainActivity',
         'appium:autoGrantPermissions': true,
+
+        // noReset: false força o app a resetar entre testes
         'appium:noReset': false,
+        // fullReset: true desinstala e reinstala o app entre cada teste
         'appium:fullReset': false,
+
         'appium:newCommandTimeout': 240,
         'appium:androidInstallTimeout': 90000,
     }],
 
-    // ===================
     // Test Configurations
-    // ===================
     logLevel: 'info',
     bail: 0,
-    baseUrl: '',
+    baseUrl: 'http://localhost',
     waitforTimeout: 30000,
     connectionRetryTimeout: 120000,
     connectionRetryCount: 3,
 
-    services: ['appium'],
+    // Controle de paralelização - 1 teste por vez
+    maxInstances: 1,
 
+    // Limitar specs por worker
+    specFileRetries: 0,
+
+    services: ['appium'],
     framework: 'mocha',
+
+    // Reporters - Relatórios dos testes (simples)
     reporters: [
         'spec',
-        ['allure', {
-            outputDir: 'reports/allure-results',
-            disableWebdriverStepsReporting: false,
-            disableWebdriverScreenshotsReporting: false,
+        ['junit', {
+            outputDir: 'reports/junit',
+            outputFileFormat: function (opts) {
+                return `results-${opts.cid}.xml`;
+            }
+        }],
+        ['json', {
+            outputDir: 'reports/json'
         }]
     ],
 
-    // =====
-    // Hooks
-    // =====
+
+    // Mocha Configuration
     mochaOpts: {
         ui: 'bdd',
-        timeout: 60000,
-        require: ['@babel/register']
+        timeout: 60000
     },
 
-    /**
-     * Gets executed once before all workers get launched.
-     */
-    onPrepare: function (config, capabilities) {
-        console.log('🚀 Starting Mobile Test Execution...');
+    // Hooks
+    onPrepare: function () {
+        console.log('🚀 Iniciando execução dos testes mobile...');
     },
 
-    /**
-     * Gets executed before a worker process is spawned
-     */
-    onWorkerStart: function (cid, caps, specs, args, execArgv) {
-        console.log(`Worker ${cid} started`);
-    },
-
-    /**
-     * Gets executed just before initialising the webdriver session
-     */
-    beforeSession: function (config, capabilities, specs) {
-        console.log('Initializing session...');
-    },
-
-    /**
-     * Gets executed before test execution begins
-     */
-    before: function (capabilities, specs) {
-        // Set implicit wait
+    before: function () {
         browser.setTimeout({ 'implicit': 10000 });
     },
 
-    /**
-     * Runs before a WebdriverIO command gets executed.
-     */
-    beforeCommand: function (commandName, args) {
-        // console.log(`Executing: ${commandName}`);
-    },
+    afterTest: async function (test, context, { error, passed }) {
+        console.log(`\n🔄 Finalizando teste: ${test.title}`);
 
-    /**
-     * Hook that gets executed after the suite has ended
-     */
-    afterSuite: function (suite) {
-        // Take screenshot on failure
-        if (suite.error) {
+        // Captura screenshot em caso de erro
+        if (error) {
             const timestamp = new Date().getTime();
-            browser.saveScreenshot(`./screenshots/error-${timestamp}.png`);
+            await browser.saveScreenshot(`./screenshots/error-${timestamp}.png`);
+            console.log(`📸 Screenshot de erro salvo: error-${timestamp}.png`);
         }
+
+        // // Força o fechamento do app após cada teste
+        // try {
+        //     if (browser.isAndroid) {
+        //         await browser.terminateApp('com.swaglabsmobileapp');
+        //         console.log('📱 App fechado após o teste');
+        //     }
+        // } catch (e) {
+        //     console.log('⚠️ Erro ao fechar app:', e.message);
+        // }
     },
 
-    /**
-     * Gets executed after all tests are done
-     */
-    after: function (result, capabilities, specs) {
-        console.log('Test execution completed');
-    },
-
-    /**
-     * Gets executed after all workers got shut down and the process is about to exit
-     */
-    onComplete: function (exitCode, config, capabilities, results) {
-        console.log('✅ All tests completed');
-        console.log(`Exit code: ${exitCode}`);
+    onComplete: function (exitCode) {
+        console.log('✅ Testes finalizados');
+        console.log('📊 Relatórios gerados em: reports/junit (XML) e reports/json (JSON)');
+        console.log('🧾 Para gerar um HTML simples: npm run report:simple');
     },
 };

@@ -22,11 +22,5 @@
     "appium"
   ],
   "author": "",
-  "license": "ISC",
-  "workspaces": [
-    "api-tests",
-    "e2e-tests",
-    "performance-tests",
-    "mobile-tests"
-  ]
+  "license": "ISC"
 }

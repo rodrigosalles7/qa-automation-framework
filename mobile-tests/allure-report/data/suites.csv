@@ -1,0 +1,7 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","8247","Deve fazer login, navegar para produtos e validar elementos","","2026-01-26","passed","2026-01-26","","Tarefa 1 - Login e Navegação","",""
+"","12903","Deve validar campos obrigatórios do formulário","","2026-01-26","passed","2026-01-26","","Tarefa 2 - Preenchimento de Formulário","",""
+"","42426","Deve adicionar produto, preencher formulário de checkout e finalizar compra","","2026-01-26","passed","2026-01-26","","Tarefa 2 - Preenchimento de Formulário","",""
+"","6366","Deve validar mensagem de erro com credenciais inválidas","","2026-01-26","passed","2026-01-26","","Tarefa 1 - Login e Navegação","",""
+"","0","Tarefa 2 - Preenchimento de Formulário","","2026-01-26","broken","2026-01-26","","","",""
+"","0","Tarefa 2 - Preenchimento de Formulário","","2026-01-26","broken","2026-01-26","","","",""

@@ -240,6 +240,10 @@ jobs:
         working-directory: ./mobile-tests
         run: npm install
 
+      - name: Install Appium UIAutomator2 driver
+        working-directory: ./mobile-tests
+        run: npx appium driver install uiautomator2
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
@@ -248,6 +252,11 @@ jobs:
         run: |
           mkdir -p apps
           curl -L -o apps/SauceLabs.apk https://github.com/saucelabs/sample-app-mobile/releases/download/2.7.1/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk 2>&1 || echo "⚠️ Failed to download APK, tests may use different app"
+
+      - name: Prepare report directories
+        working-directory: ./mobile-tests
+        run: |
+          mkdir -p reports/html reports/json reports/junit screenshots
 
       - name: Run Mobile Tests with Emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -264,6 +273,16 @@ jobs:
             npm test || true
             kill $APPIUM_PID || true
         continue-on-error: true
+
+      - name: Generate HTML Mobile Report
+        if: always()
+        working-directory: ./mobile-tests
+        run: |
+          if [ -d "reports/json" ]; then
+            node generate-report.js || echo "⚠️ Failed to generate HTML report"
+          else
+            echo "⚠️ No JSON reports found - skipping HTML generation"
+          fi
 
       - name: Upload Mobile Test Report
         if: always()
