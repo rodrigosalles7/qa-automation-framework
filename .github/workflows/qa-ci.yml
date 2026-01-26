@@ -93,9 +93,6 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install root dependencies
-        run: npm install
-
       - name: Install API test dependencies
         working-directory: ./api-tests
         run: npm ci
@@ -131,9 +128,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install root dependencies
-        run: npm install
 
       - name: Install E2E test dependencies
         working-directory: ./e2e-tests
