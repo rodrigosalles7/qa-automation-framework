@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures/mockable-request.fixture';
 import { API_CONFIG, TEST_DATA } from '../config/api.config';
 import { APIHelpers } from '../utils/helpers';
 

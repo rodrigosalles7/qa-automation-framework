@@ -5,6 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:mock": "CI=true playwright test",
+    "test:real": "playwright test",
+    "test:check-api": "./check-api.sh",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
