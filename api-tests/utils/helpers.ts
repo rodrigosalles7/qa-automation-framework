@@ -1,6 +1,54 @@
-import { APIResponse, expect } from '@playwright/test';
+import { APIResponse, expect, APIRequestContext } from '@playwright/test';
 
 export class APIHelpers {
+
+    /**
+     * Adiciona um delay entre requisições para evitar rate limiting
+     */
+    static async waitBetweenRequests(ms: number = 1000) {
+        await new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Faz uma requisição com retry e backoff exponencial
+     */
+    static async requestWithRetry(
+        request: APIRequestContext,
+        method: 'get' | 'post' | 'put' | 'delete' | 'patch',
+        url: string,
+        options?: any,
+        maxRetries: number = 3
+    ): Promise<APIResponse> {
+        let lastError: Error | null = null;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                // Adiciona delay progressivo entre tentativas
+                if (attempt > 0) {
+                    const backoffTime = Math.min(1000 * Math.pow(2, attempt), 10000);
+                    console.log(`Tentativa ${attempt + 1}/${maxRetries + 1} após ${backoffTime}ms`);
+                    await this.waitBetweenRequests(backoffTime);
+                }
+
+                const response = await request[method](url, options);
+
+                // Se receber 403, espera mais tempo antes de retornar
+                if (response.status() === 403 && attempt < maxRetries) {
+                    console.log(`Recebido 403, aguardando antes de retry...`);
+                    continue;
+                }
+
+                return response;
+            } catch (error) {
+                lastError = error as Error;
+                if (attempt === maxRetries) {
+                    throw error;
+                }
+            }
+        }
+
+        throw lastError;
+    }
 
     static async validateStatusCode(response: APIResponse, expectedStatus: number) {
         expect(response.status()).toBe(expectedStatus);

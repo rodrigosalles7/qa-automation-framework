@@ -5,9 +5,23 @@ export const test = base.extend({
     page: async ({ page }, use) => {
         await use(page);
 
-        // Delay de 100ms entre testes quando rodando no CI
+        // Delay de 2 segundos entre testes quando rodando no CI
         if (process.env.CI) {
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+    },
+
+    request: async ({ request }, use) => {
+        // Adiciona delay antes de cada teste com request
+        if (process.env.CI) {
+            await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+
+        await use(request);
+
+        // Delay após cada teste
+        if (process.env.CI) {
+            await new Promise(resolve => setTimeout(resolve, 1500));
         }
     },
 });
