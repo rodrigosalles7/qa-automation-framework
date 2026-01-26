@@ -294,15 +294,6 @@ jobs:
           script: cd mobile-tests && TS_NODE_SKIP_PROJECT=true TS_NODE_TRANSPILE_ONLY=true NODE_OPTIONS='' npm test || true
         continue-on-error: true
 
-      - name: Upload Appium Log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: appium-log
-          path: appium.log
-          retention-days: 7
-          if-no-files-found: ignore
-
       - name: Generate HTML Mobile Report
         if: always()
         working-directory: ./mobile-tests
@@ -319,15 +310,6 @@ jobs:
         with:
           name: mobile-test-report
           path: mobile-tests/reports
-          retention-days: 30
-          if-no-files-found: ignore
-
-      - name: Upload Screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-screenshots
-          path: mobile-tests/screenshots
           retention-days: 30
           if-no-files-found: ignore
 
