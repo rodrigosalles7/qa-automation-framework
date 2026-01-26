@@ -4,9 +4,9 @@ import { APIHelpers } from '../utils/helpers';
 
 test.describe('Users API Tests', () => {
 
-    test.describe('GET /users - Testes Positivos', () => {
+    test.describe('GET /users - Positive Tests', () => {
 
-        test('Deve retornar lista de todos os usuários', async ({ request }) => {
+        test('Should return list of all users', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.users}`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -18,7 +18,7 @@ test.describe('Users API Tests', () => {
             APIHelpers.validateFields(users[0], ['id', 'email', 'username', 'name', 'address', 'phone']);
         });
 
-        test('Deve retornar um usuário específico por ID', async ({ request }) => {
+        test('Should return a specific user by ID', async ({ request }) => {
             const userId = 1;
 
             const response = await request.get(`${API_CONFIG.endpoints.users}/${userId}`);
@@ -31,7 +31,7 @@ test.describe('Users API Tests', () => {
             APIHelpers.validateFields(user, ['id', 'email', 'username', 'password', 'name']);
         });
 
-        test('Deve retornar usuários com limite especificado', async ({ request }) => {
+        test('Should return users with specified limit', async ({ request }) => {
             const limit = 5;
 
             const response = await request.get(`${API_CONFIG.endpoints.users}?limit=${limit}`);
@@ -45,7 +45,7 @@ test.describe('Users API Tests', () => {
             expect(users.length).toBe(limit);
         });
 
-        test('Deve retornar usuários ordenados', async ({ request }) => {
+        test('Should return sorted users', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.users}?sort=desc`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -58,16 +58,16 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('GET /users - Testes Negativos', () => {
+    test.describe('GET /users - Negative Tests', () => {
 
-        test('Deve retornar 404 para rota inexistente', async ({ request }) => {
+        test('Should return 404 for non-existent route', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.users}ss`);
 
             await APIHelpers.validateStatusCode(response, 404);
             await APIHelpers.validateHeaders(response, { 'content-type': 'text/html' });
         });
 
-        test('Deve retornar 400 para ID inválido', async ({ request }) => {
+        test('Should return 400 for invalid ID', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.users}/abc`);
 
             await APIHelpers.validateStatusCode(response, 400);
@@ -77,9 +77,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('POST /users - Testes Positivos', () => {
+    test.describe('POST /users - Positive Tests', () => {
 
-        test('Deve criar um novo usuário com dados válidos', async ({ request }) => {
+        test('Should create a new user with valid data', async ({ request }) => {
             const newUser = {
                 ...TEST_DATA.validUser,
                 id: APIHelpers.generateRandomData().id,
@@ -100,9 +100,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('POST /users - Testes Negativos', () => {
+    test.describe('POST /users - Negative Tests', () => {
 
-        test('Deve falhar ao enviar payload malformado', async ({ request }) => {
+        test('Should fail when sending malformed payload', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.users}`, {
                 data: 'invalid-json'
             });
@@ -115,9 +115,9 @@ test.describe('Users API Tests', () => {
 
     });
 
-    test.describe('PUT /users - Testes Positivos', () => {
+    test.describe('PUT /users - Positive Tests', () => {
 
-        test('Deve atualizar um usuário existente', async ({ request }) => {
+        test('Should update an existing user', async ({ request }) => {
             const userId = 1;
             const updatedUser = {
                 ...TEST_DATA.validUser,
@@ -137,9 +137,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('PUT /users - Testes Negativos', () => {
+    test.describe('PUT /users - Negative Tests', () => {
 
-        test('Deve falhar ao atualizar usuário inexistente', async ({ request }) => {
+        test('Should fail when updating non-existent user', async ({ request }) => {
             const invalidId = 'abc';
 
             const response = await request.put(`${API_CONFIG.endpoints.users}/${invalidId}`, {
@@ -162,9 +162,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('DELETE /users - Testes Positivos', () => {
+    test.describe('DELETE /users - Positive Tests', () => {
 
-        test('Deve deletar um usuário existente', async ({ request }) => {
+        test('Should delete an existing user', async ({ request }) => {
             const userId = 1;
 
             const response = await request.delete(`${API_CONFIG.endpoints.users}/${userId}`);
@@ -177,9 +177,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('DELETE /users - Testes Negativos', () => {
+    test.describe('DELETE /users - Negative Tests', () => {
 
-        test('Deve falhar ao deletar com ID inválido', async ({ request }) => {
+        test('Should fail when deleting with invalid ID', async ({ request }) => {
             const response = await request.delete(`${API_CONFIG.endpoints.users}/abc`);
 
             await APIHelpers.validateStatusCode(response, 400);
@@ -188,9 +188,9 @@ test.describe('Users API Tests', () => {
         });
     });
 
-    test.describe('POST /auth/login - Testes de Autenticação', () => {
+    test.describe('POST /auth/login - Authentication Tests', () => {
 
-        test('Deve fazer login com credenciais válidas', async ({ request }) => {
+        test('Should login with valid credentials', async ({ request }) => {
             const credentials = {
                 username: 'johnd',
                 password: 'm38rmF$'
@@ -207,7 +207,7 @@ test.describe('Users API Tests', () => {
             expect(authResponse).toHaveProperty('token');
         });
 
-        test('Deve falhar com senha incorreta - erro 401', async ({ request }) => {
+        test('Should fail with incorrect password - error 401', async ({ request }) => {
             const credentials = {
                 username: 'johnd',
                 password: 'wrongpassword'
@@ -221,7 +221,7 @@ test.describe('Users API Tests', () => {
             await APIHelpers.validateHeaders(response, { 'content-type': 'text/html; charset=utf-8' });
         });
 
-        test('Deve falhar com usuário inexistente - erro 401', async ({ request }) => {
+        test('Should fail with non-existent user - error 401', async ({ request }) => {
             const credentials = {
                 username: 'nonexistentuser',
                 password: 'm38rmF'
@@ -235,7 +235,7 @@ test.describe('Users API Tests', () => {
             await APIHelpers.validateHeaders(response, { 'content-type': 'text/html; charset=utf-8' });
         });
 
-        test('Deve falhar com campos obrigatórios em branco - erro 400', async ({ request }) => {
+        test('Should fail with blank required fields - error 400', async ({ request }) => {
             const credentials = {
                 username: '',
                 password: ''

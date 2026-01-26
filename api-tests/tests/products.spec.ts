@@ -4,9 +4,9 @@ import { APIHelpers } from '../utils/helpers';
 
 test.describe('Products API Tests', () => {
 
-    test.describe('GET /products - Testes Positivos', () => {
+    test.describe('GET /products - Positive Tests', () => {
 
-        test('Deve retornar lista de todos os produtos', async ({ request }) => {
+        test('Should return list of all products', async ({ request }) => {
             const startTime = Date.now();
 
             const response = await request.get(`${API_CONFIG.endpoints.products}`);
@@ -20,7 +20,7 @@ test.describe('Products API Tests', () => {
             APIHelpers.validateFields(products[0], ['id', 'title', 'price', 'description', 'category', 'image', 'rating']);
         });
 
-        test('Deve retornar um produto específico por ID', async ({ request }) => {
+        test('Should return a specific product by ID', async ({ request }) => {
             const productId = 1;
 
             const response = await request.get(`${API_CONFIG.endpoints.products}/${productId}`);
@@ -33,7 +33,7 @@ test.describe('Products API Tests', () => {
             APIHelpers.validateFields(product, ['id', 'title', 'price', 'description', 'category', 'image', 'rating']);
         });
 
-        test('Deve retornar produtos com limite especificado', async ({ request }) => {
+        test('Should return products with specified limit', async ({ request }) => {
             const limit = 5;
 
             const response = await request.get(`${API_CONFIG.endpoints.products}?limit=${limit}`);
@@ -47,7 +47,7 @@ test.describe('Products API Tests', () => {
             expect(products.length).toBe(limit);
         });
 
-        test('Deve retornar produtos ordenados (sort=desc)', async ({ request }) => {
+        test('Should return sorted products (sort=desc)', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.products}?sort=desc`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -59,7 +59,7 @@ test.describe('Products API Tests', () => {
             expect(products[0].id).toBeGreaterThan(products[products.length - 1].id);
         });
 
-        test('Deve retornar todas as categorias', async ({ request }) => {
+        test('Should return all categories', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.products}/categories`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -72,7 +72,7 @@ test.describe('Products API Tests', () => {
             expect(categories).toEqual(TEST_DATA.allProductCategories);
         });
 
-        test('Deve retornar produtos de uma categoria específica', async ({ request }) => {
+        test('Should return products from a specific category', async ({ request }) => {
             const category = 'electronics';
 
             const response = await request.get(`${API_CONFIG.endpoints.products}/category/${category}`);
@@ -88,9 +88,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('GET /products - Testes Negativos', () => {
+    test.describe('GET /products - Negative Tests', () => {
 
-        test('Deve retornar 404 para rota inexistente /products123', async ({ request }) => {
+        test('Should return 404 for non-existent route /products123', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.products}123`);
 
             await APIHelpers.validateStatusCode(response, 404);
@@ -99,9 +99,9 @@ test.describe('Products API Tests', () => {
 
     });
 
-    test.describe('POST /products - Testes Positivos', () => {
+    test.describe('POST /products - Positive Tests', () => {
 
-        test('Deve criar um novo produto com dados válidos', async ({ request }) => {
+        test('Should create a new product with valid data', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.products}`, {
                 data: TEST_DATA.validProduct
             });
@@ -117,9 +117,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('POST /products - Testes Negativos', () => {
+    test.describe('POST /products - Negative Tests', () => {
 
-        test('Deve falhar ao criar produto sem título', async ({ request }) => {
+        test('Should fail when creating product without title', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.products}`, {
                 data: TEST_DATA.nonFormattedProduct
             });
@@ -129,9 +129,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('PUT /products - Testes Positivos', () => {
+    test.describe('PUT /products - Positive Tests', () => {
 
-        test('Deve atualizar um produto existente', async ({ request }) => {
+        test('Should update an existing product', async ({ request }) => {
             const productId = 1;
             const updatedData = {
                 ...TEST_DATA.validProduct,
@@ -155,9 +155,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('PUT /products - Testes Negativos', () => {
+    test.describe('PUT /products - Negative Tests', () => {
 
-        test('Deve falhar ao atualizar produto inexistente', async ({ request }) => {
+        test('Should fail when updating non-existent product', async ({ request }) => {
             const invalidId = "invalid-id";
 
             const response = await request.put(`${API_CONFIG.endpoints.products}/${invalidId}`, {
@@ -169,9 +169,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('DELETE /products - Testes Positivos', () => {
+    test.describe('DELETE /products - Positive Tests', () => {
 
-        test('Deve deletar um produto existente', async ({ request }) => {
+        test('Should delete an existing product', async ({ request }) => {
             const productId = 1;
 
             const response = await request.delete(`${API_CONFIG.endpoints.products}/${productId}`);
@@ -184,9 +184,9 @@ test.describe('Products API Tests', () => {
         });
     });
 
-    test.describe('DELETE /products - Testes Negativos', () => {
+    test.describe('DELETE /products - Negative Tests', () => {
 
-        test('Deve falhar ao deletar produto inexistente', async ({ request }) => {
+        test('Should fail when deleting non-existent product', async ({ request }) => {
             const invalidId = "invalid-id";
 
             const response = await request.delete(`${API_CONFIG.endpoints.products}/${invalidId}`);

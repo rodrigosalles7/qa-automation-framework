@@ -4,9 +4,9 @@ import { APIHelpers } from '../utils/helpers';
 
 test.describe('Carts API Tests', () => {
 
-    test.describe('GET /carts - Testes Positivos', () => {
+    test.describe('GET /carts - Positive Tests', () => {
 
-        test('Deve retornar lista de todos os carrinhos', async ({ request }) => {
+        test('Should return list of all carts', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.carts}`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -17,7 +17,7 @@ test.describe('Carts API Tests', () => {
             APIHelpers.validateFields(carts[0], ['id', 'userId', 'date', 'products']);
         });
 
-        test('Deve retornar um carrinho específico por ID', async ({ request }) => {
+        test('Should return a specific cart by ID', async ({ request }) => {
             const cartId = 1;
 
             const response = await request.get(`${API_CONFIG.endpoints.carts}/${cartId}`);
@@ -29,7 +29,7 @@ test.describe('Carts API Tests', () => {
             APIHelpers.validateFields(cart, ['id', 'userId', 'date', 'products']);
         });
 
-        test('Deve retornar carrinhos com limite especificado', async ({ request }) => {
+        test('Should return carts with specified limit', async ({ request }) => {
             const limit = 5;
 
             const response = await request.get(`${API_CONFIG.endpoints.carts}?limit=${limit}`);
@@ -42,7 +42,7 @@ test.describe('Carts API Tests', () => {
             expect(carts.length).toBe(limit);
         });
 
-        test('Deve retornar carrinhos ordenados', async ({ request }) => {
+        test('Should return sorted carts', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.carts}?sort=desc`);
 
             await APIHelpers.validateStatusCode(response, 200);
@@ -54,7 +54,7 @@ test.describe('Carts API Tests', () => {
             APIHelpers.validateFields(carts[0], ['id', 'userId', 'date', 'products']);
         });
 
-        test('Deve retornar carrinhos de um usuário específico', async ({ request }) => {
+        test('Should return carts from a specific user', async ({ request }) => {
             const userId = 1;
 
             const response = await request.get(`${API_CONFIG.endpoints.carts}/user/${userId}`);
@@ -70,7 +70,7 @@ test.describe('Carts API Tests', () => {
             });
         });
 
-        test('Deve retornar carrinhos em um intervalo de datas', async ({ request }) => {
+        test('Should return carts within a date range', async ({ request }) => {
             const startDate = '2019-12-10';
             const endDate = '2020-10-10';
 
@@ -88,16 +88,16 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('GET /carts - Testes Negativos', () => {
+    test.describe('GET /carts - Negative Tests', () => {
 
-        test('Deve retornar 404 para rota inexistente /carts123', async ({ request }) => {
+        test('Should return 404 for non-existent route /carts123', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.carts}123`);
 
             await APIHelpers.validateStatusCode(response, 404);
             await APIHelpers.validateHeaders(response, { 'content-type': 'text/html' });
         });
 
-        test('Deve retornar 400 para ID inválido', async ({ request }) => {
+        test('Should return 400 for invalid ID', async ({ request }) => {
             const response = await request.get(`${API_CONFIG.endpoints.carts}/abc`);
 
             await APIHelpers.validateStatusCode(response, 400);
@@ -107,7 +107,7 @@ test.describe('Carts API Tests', () => {
 
         });
 
-        test('Deve retornar array vazio para usuário sem carrinhos', async ({ request }) => {
+        test('Should return empty array for user without carts', async ({ request }) => {
             const userId = 99999;
 
             const response = await request.get(`${API_CONFIG.endpoints.carts}/user/${userId}`);
@@ -121,9 +121,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('POST /carts - Testes Positivos', () => {
+    test.describe('POST /carts - Positive Tests', () => {
 
-        test('Deve criar carrinho com um único produto', async ({ request }) => {
+        test('Should create cart with a single product', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.carts}`, {
                 data: TEST_DATA.validCart
             });
@@ -137,7 +137,7 @@ test.describe('Carts API Tests', () => {
             expect(cart.products).toEqual(TEST_DATA.validCart.products);
         });
 
-        test('Deve criar carrinho com múltiplos produtos', async ({ request }) => {
+        test('Should create cart with multiple products', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.carts}`, {
                 data: TEST_DATA.validCartMultipleProducts
             });
@@ -152,9 +152,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('POST /carts - Testes Negativos', () => {
+    test.describe('POST /carts - Negative Tests', () => {
 
-        test('Deve falhar ao enviar payload malformado', async ({ request }) => {
+        test('Should fail when sending malformed payload', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.carts}`, {
                 data: TEST_DATA.nonFormattedCart
             });
@@ -164,9 +164,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('PUT /carts - Testes Positivos', () => {
+    test.describe('PUT /carts - Positive Tests', () => {
 
-        test('Deve atualizar um carrinho existente', async ({ request }) => {
+        test('Should update an existing cart', async ({ request }) => {
             const cartId = 21;
             TEST_DATA.updateValidCart.id = cartId;
 
@@ -182,9 +182,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('PUT /carts - Testes Negativos', () => {
+    test.describe('PUT /carts - Negative Tests', () => {
 
-        test('Deve falhar ao atualizar carrinho inexistente', async ({ request }) => {
+        test('Should fail when updating non-existent cart', async ({ request }) => {
             const invalidId = "invalid-id";
             TEST_DATA.invalidCartId.id = invalidId;
 
@@ -198,9 +198,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('DELETE /carts - Testes Positivos', () => {
+    test.describe('DELETE /carts - Positive Tests', () => {
 
-        test('Deve deletar um carrinho existente', async ({ request }) => {
+        test('Should delete an existing cart', async ({ request }) => {
             const cartId = 1;
 
             const response = await request.delete(`${API_CONFIG.endpoints.carts}/${cartId}`);
@@ -213,9 +213,9 @@ test.describe('Carts API Tests', () => {
         });
     });
 
-    test.describe('DELETE /carts - Testes Negativos', () => {
+    test.describe('DELETE /carts - Negative Tests', () => {
 
-        test('Deve falhar ao deletar com ID inválido', async ({ request }) => {
+        test('Should fail when deleting with invalid ID', async ({ request }) => {
             const cartId = "invalid-id";
 
             const response = await request.delete(`${API_CONFIG.endpoints.carts}/${cartId}`);
