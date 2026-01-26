@@ -3,7 +3,7 @@ const LoginPage = require('../pages/LoginPage');
 const ProductsPage = require('../pages/ProductsPage');
 const config = require('../config/appium.config');
 
-describe('Tarefa 1 - Login e Navegação', () => {
+describe('Task 1 - Login and Navigation', () => {
 
     beforeEach(() => {
         browser.pause(2000);
@@ -16,9 +16,9 @@ describe('Tarefa 1 - Login e Navegação', () => {
         }
     });
 
-    it('Deve fazer login, navegar para produtos e validar elementos', async () => {
+    it('Should login, navigate to products and validate elements', async () => {
         const isLoginDisplayed = await LoginPage.isDisplayed();
-        expect(isLoginDisplayed, 'Tela de login deve estar visível').to.be.true;
+        expect(isLoginDisplayed, 'Login screen should be visible').to.be.true;
 
         await LoginPage.login(
             config.testUsers.standard.username,
@@ -27,27 +27,27 @@ describe('Tarefa 1 - Login e Navegação', () => {
         await browser.pause(2000);
 
         const isProductsDisplayed = await ProductsPage.isDisplayed();
-        expect(isProductsDisplayed, 'Deve navegar para tela de produtos').to.be.true;
+        expect(isProductsDisplayed, 'Should navigate to products screen').to.be.true;
 
 
         const hasCorrectTitle = await ProductsPage.verifyPageTitle();
-        expect(hasCorrectTitle, 'Título deve ser "PRODUCTS"').to.be.true;
+        expect(hasCorrectTitle, 'Title should be "PRODUCTS"').to.be.true;
 
         const hasProducts = await ProductsPage.hasProducts();
-        expect(hasProducts, 'Deve haver produtos na tela').to.be.true;
+        expect(hasProducts, 'Should have products on screen').to.be.true;
         const productCount = await ProductsPage.getProductCount();
 
-        expect(await ProductsPage.cartButton.isDisplayed(), 'Botão carrinho deve estar visível').to.be.true;
+        expect(await ProductsPage.cartButton.isDisplayed(), 'Cart button should be visible').to.be.true;
 
-        expect(await ProductsPage.menuButton.isDisplayed(), 'Botão menu deve estar visível').to.be.true;
+        expect(await ProductsPage.menuButton.isDisplayed(), 'Menu button should be visible').to.be.true;
 
         await ProductsPage.logout();
 
     });
 
-    it('Deve validar mensagem de erro com credenciais inválidas', async () => {
+    it('Should validate error message with invalid credentials', async () => {
         const isLoginDisplayed = await LoginPage.isDisplayed();
-        expect(isLoginDisplayed, 'Tela de login deve estar visível').to.be.true;
+        expect(isLoginDisplayed, 'Login screen should be visible').to.be.true;
 
         await LoginPage.login(
             config.testUsers.invalid.username,
@@ -56,7 +56,7 @@ describe('Tarefa 1 - Login e Navegação', () => {
         await browser.pause(1000);
 
         const hasError = await LoginPage.isErrorMessageDisplayed();
-        expect(hasError, 'Deve exibir mensagem de erro').to.be.true;
+        expect(hasError, 'Should display error message').to.be.true;
 
         const errorText = await LoginPage.getErrorMessageText();
         expect(errorText).to.include('not match');

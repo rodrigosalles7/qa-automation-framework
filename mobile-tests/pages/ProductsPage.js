@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para a tela de Produtos
+ * Page Object Model for the Products screen
  */
 class ProductsPage {
-    // Seletores
+    // Selectors
     get productsTitle() {
         return $('~test-PRODUCTS');
     }
@@ -33,7 +33,7 @@ class ProductsPage {
         return $('~test-LOGOUT');
     }
 
-    // Produtos específicos
+    // Specific products
     get backpackProduct() {
         return $('~test-Item');
     }
@@ -42,10 +42,10 @@ class ProductsPage {
         return $$('~test-Item');
     }
 
-    // Ações
+    // Actions
 
     /**
-     * Verifica se a página de produtos está visível
+     * Checks if the products page is visible
      */
     async isDisplayed() {
         await this.productsTitle.waitForDisplayed({ timeout: 10000 });
@@ -53,17 +53,17 @@ class ProductsPage {
     }
 
     /**
-     * Verifica o título da página
+     * Verifies the page title
      */
     async verifyPageTitle() {
         await this.productsTitle.waitForDisplayed({ timeout: 10000 });
-        // O elemento test-PRODUCTS usa content-desc, não text
+        // The test-PRODUCTS element uses content-desc, not text
         const isDisplayed = await this.productsTitle.isDisplayed();
         return isDisplayed;
     }
 
     /**
-     * Abre o menu lateral
+     * Opens the side menu
      */
     async openMenu() {
         await this.menuButton.waitForDisplayed({ timeout: 10000 });
@@ -72,7 +72,7 @@ class ProductsPage {
     }
 
     /**
-     * Abre o carrinho
+     * Opens the cart
      */
     async openCart() {
         await this.cartButton.waitForDisplayed({ timeout: 10000 });
@@ -80,7 +80,7 @@ class ProductsPage {
     }
 
     /**
-     * Faz logout do app
+     * Logs out of the app
      */
     async logout() {
         await this.openMenu();
@@ -90,7 +90,7 @@ class ProductsPage {
     }
 
     /**
-     * Conta quantos produtos estão visíveis
+     * Counts how many products are visible
      */
     async getProductCount() {
         const products = await this.productItems;
@@ -98,7 +98,7 @@ class ProductsPage {
     }
 
     /**
-     * Verifica se há produtos na página
+     * Checks if there are products on the page
      */
     async hasProducts() {
         const count = await this.getProductCount();
@@ -106,7 +106,7 @@ class ProductsPage {
     }
 
     /**
-     * Seleciona um produto específico pelo índice
+     * Selects a specific product by index
      */
     async selectProductByIndex(index = 0) {
         const products = await this.productItems;
@@ -114,26 +114,26 @@ class ProductsPage {
             await products[index].waitForDisplayed({ timeout: 10000 });
             await products[index].click();
         } else {
-            throw new Error(`Produto com índice ${index} não encontrado`);
+            throw new Error(`Product with index ${index} not found`);
         }
     }
 
     /**
-     * Seleciona o primeiro produto
+     * Selects the first product
      */
     async selectFirstProduct() {
         await this.selectProductByIndex(0);
     }
 
     /**
-     * Scroll até um produto específico
+     * Scrolls to a specific product
      */
     scrollToProduct(productName) {
         return MobileHelpers.scrollToElementAndroid(productName);
     }
 
     /**
-     * Verifica o badge do carrinho
+     * Checks the cart badge
      */
     getCartBadgeCount() {
         try {
@@ -148,35 +148,35 @@ class ProductsPage {
     }
 
     /**
-     * Verifica se o carrinho está vazio
+     * Checks if the cart is empty
      */
     isCartEmpty() {
         return this.getCartBadgeCount() === 0;
     }
 
     /**
-     * Abre o filtro de ordenação
+     * Opens the sort filter
      */
     openFilter() {
         MobileHelpers.clickElement(this.filterButton);
     }
 
     /**
-     * Tira screenshot da tela de produtos
+     * Takes a screenshot of the products screen
      */
     takeScreenshot(name = 'products-page') {
         return MobileHelpers.takeScreenshot(name);
     }
 
     /**
-     * Scroll para baixo na lista de produtos
+     * Scrolls down in the product list
      */
     scrollDown() {
         MobileHelpers.scrollDown();
     }
 
     /**
-     * Verifica se está na tela de produtos verificando múltiplos elementos
+     * Checks if on the products screen by verifying multiple elements
      */
     verifyProductsScreen() {
         const titleVisible = this.productsTitle.isDisplayed();

@@ -67,7 +67,7 @@ jobs:
             [[ "$TITLE" == *"mobile"* ]] && RUN_MOBILE=true
             [[ "$TITLE" == *"all"* ]] && RUN_ALL=true
 
-            # Se nenhum foi especificado, roda todos
+            # If none was specified, run all
             if [[ "$RUN_API" == false && "$RUN_E2E" == false && "$RUN_PERF" == false && "$RUN_MOBILE" == false ]]; then
               RUN_ALL=true
             fi

@@ -20,7 +20,7 @@ export class APIHelpers {
         for (const [key, expectedValue] of Object.entries(schema)) {
             expect(body).toHaveProperty(key);
 
-            // Se um valor é fornecido no schema, valida se o valor contém a string esperada
+            // If a value is provided in the schema, validates if the value contains the expected string
             if (expectedValue) {
                 expect(String(body[key])).toContain(String(expectedValue));
             }

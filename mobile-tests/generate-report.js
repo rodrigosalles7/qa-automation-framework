@@ -12,270 +12,270 @@ const TESTS_DIR = path.join(process.cwd(), 'tests');
 const OUT_FILE = path.join(HTML_DIR, 'index.html');
 
 function ensureDir(dir) {
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
 function readJsonFiles(dir) {
-    if (!fs.existsSync(dir)) return [];
-    const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
-    const results = [];
-    for (const f of files) {
-        try {
-            const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
-            results.push(data);
-        } catch (e) {
-            console.warn(`Skipping invalid JSON: ${f} -> ${e.message}`);
-        }
+  if (!fs.existsSync(dir)) return [];
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  const results = [];
+  for (const f of files) {
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+      results.push(data);
+    } catch (e) {
+      console.warn(`Skipping invalid JSON: ${f} -> ${e.message}`);
     }
-    return results;
+  }
+  return results;
 }
 
 /**
  * Reads test source files and extracts steps/validations for each test
  */
 function extractTestDetails(testsDir) {
-    const testDetails = {};
-    if (!fs.existsSync(testsDir)) return testDetails;
+  const testDetails = {};
+  if (!fs.existsSync(testsDir)) return testDetails;
 
-    const testFiles = fs.readdirSync(testsDir).filter(f => f.endsWith('.test.js') || f.endsWith('.spec.js'));
+  const testFiles = fs.readdirSync(testsDir).filter(f => f.endsWith('.test.js') || f.endsWith('.spec.js'));
 
-    for (const file of testFiles) {
-        try {
-            const content = fs.readFileSync(path.join(testsDir, file), 'utf-8');
-            const parsed = parseTestFile(content);
-            Object.assign(testDetails, parsed);
-        } catch (e) {
-            console.warn(`Error parsing test file ${file}: ${e.message}`);
-        }
+  for (const file of testFiles) {
+    try {
+      const content = fs.readFileSync(path.join(testsDir, file), 'utf-8');
+      const parsed = parseTestFile(content);
+      Object.assign(testDetails, parsed);
+    } catch (e) {
+      console.warn(`Error parsing test file ${file}: ${e.message}`);
     }
-    return testDetails;
+  }
+  return testDetails;
 }
 
 /**
  * Parse a test file to extract steps and validations for each it() block
  */
 function parseTestFile(content) {
-    const details = {};
+  const details = {};
 
-    // Find all it() blocks with their content
-    const itRegex = /it\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*(?:async\s*)?\s*(?:function\s*\(\s*\)|(?:\(\s*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>)\s*\{/g;
+  // Find all it() blocks with their content
+  const itRegex = /it\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*(?:async\s*)?\s*(?:function\s*\(\s*\)|(?:\(\s*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>)\s*\{/g;
 
-    let match;
-    while ((match = itRegex.exec(content)) !== null) {
-        const testName = match[1];
-        const startIdx = match.index + match[0].length;
+  let match;
+  while ((match = itRegex.exec(content)) !== null) {
+    const testName = match[1];
+    const startIdx = match.index + match[0].length;
 
-        // Find the matching closing brace for this it() block
-        let braceCount = 1;
-        let endIdx = startIdx;
-        for (let i = startIdx; i < content.length && braceCount > 0; i++) {
-            if (content[i] === '{') braceCount++;
-            else if (content[i] === '}') braceCount--;
-            endIdx = i;
-        }
-
-        const testBody = content.substring(startIdx, endIdx);
-        const steps = extractSteps(testBody);
-        const validations = extractValidations(testBody);
-
-        details[testName] = { steps, validations };
+    // Find the matching closing brace for this it() block
+    let braceCount = 1;
+    let endIdx = startIdx;
+    for (let i = startIdx; i < content.length && braceCount > 0; i++) {
+      if (content[i] === '{') braceCount++;
+      else if (content[i] === '}') braceCount--;
+      endIdx = i;
     }
 
-    return details;
+    const testBody = content.substring(startIdx, endIdx);
+    const steps = extractSteps(testBody);
+    const validations = extractValidations(testBody);
+
+    details[testName] = { steps, validations };
+  }
+
+  return details;
 }
 
 function extractSteps(testBody) {
-    const steps = [];
-    const lines = testBody.split('\n');
+  const steps = [];
+  const lines = testBody.split('\n');
 
-    // Pattern for numbered steps with emojis or numbers
-    const stepPatterns = [
-        /console\.log\s*\(\s*['"`](\d️⃣[^'"`]+)['"`]\s*\)/,
-        /console\.log\s*\(\s*['"`](Step\s*\d+[^'"`]*)['"`]\s*\)/i,
-        /console\.log\s*\(\s*['"`](\d+\.\s*[^'"`]+)['"`]\s*\)/,
-        /console\.log\s*\(\s*['"`]([📱🔐✅❌🔄][^'"`]*)['"`]\s*\)/
-    ];
+  // Pattern for numbered steps with emojis or numbers
+  const stepPatterns = [
+    /console\.log\s*\(\s*['"`](\d️⃣[^'"`]+)['"`]\s*\)/,
+    /console\.log\s*\(\s*['"`](Step\s*\d+[^'"`]*)['"`]\s*\)/i,
+    /console\.log\s*\(\s*['"`](\d+\.\s*[^'"`]+)['"`]\s*\)/,
+    /console\.log\s*\(\s*['"`]([📱🔐✅❌🔄][^'"`]*)['"`]\s*\)/
+  ];
 
-    // Pattern for success confirmations
-    const successPattern = /console\.log\s*\(\s*['"`]\s*(✅[^'"`]+)['"`]\s*\)/;
+  // Pattern for success confirmations
+  const successPattern = /console\.log\s*\(\s*['"`]\s*(✅[^'"`]+)['"`]\s*\)/;
 
-    let currentStep = null;
+  let currentStep = null;
 
-    for (const line of lines) {
-        // Check for step patterns
-        for (const pattern of stepPatterns) {
-            const match = line.match(pattern);
-            if (match) {
-                if (currentStep) steps.push(currentStep);
-                currentStep = {
-                    description: cleanStepText(match[1]),
-                    validations: []
-                };
-                break;
-            }
-        }
-
-        // Check for success confirmations within current step
-        const successMatch = line.match(successPattern);
-        if (successMatch && currentStep) {
-            currentStep.validations.push(cleanStepText(successMatch[1]));
-        }
+  for (const line of lines) {
+    // Check for step patterns
+    for (const pattern of stepPatterns) {
+      const match = line.match(pattern);
+      if (match) {
+        if (currentStep) steps.push(currentStep);
+        currentStep = {
+          description: cleanStepText(match[1]),
+          validations: []
+        };
+        break;
+      }
     }
 
-    if (currentStep) steps.push(currentStep);
-    return steps;
+    // Check for success confirmations within current step
+    const successMatch = line.match(successPattern);
+    if (successMatch && currentStep) {
+      currentStep.validations.push(cleanStepText(successMatch[1]));
+    }
+  }
+
+  if (currentStep) steps.push(currentStep);
+  return steps;
 }
 
 /**
  * Extract expect() validations from test body
  */
 function extractValidations(testBody) {
-    const validations = [];
+  const validations = [];
 
-    // Pattern for expect with message
-    const expectWithMsgPattern = /expect\s*\([^)]+\)\s*\.\s*to\s*\.[^;]*['"`]([^'"`]+)['"`]/g;
-    let match;
+  // Pattern for expect with message
+  const expectWithMsgPattern = /expect\s*\([^)]+\)\s*\.\s*to\s*\.[^;]*['"`]([^'"`]+)['"`]/g;
+  let match;
 
-    while ((match = expectWithMsgPattern.exec(testBody)) !== null) {
-        validations.push(match[1]);
-    }
+  while ((match = expectWithMsgPattern.exec(testBody)) !== null) {
+    validations.push(match[1]);
+  }
 
-    return validations;
+  return validations;
 }
 
 /**
  * Clean step text from emojis and extra spaces
  */
 function cleanStepText(text) {
-    return text
-        .replace(/^\s*/, '')
-        .replace(/\s*$/, '')
-        .replace(/\\n/g, '')
-        .replace(/\.\.\./g, '');
+  return text
+    .replace(/^\s*/, '')
+    .replace(/\s*$/, '')
+    .replace(/\\n/g, '')
+    .replace(/\.\.\./g, '');
 }
 
 function normalize(results, testDetails) {
-    const tests = [];
-    for (const r of results) {
-        const cid = r.cid || r.runner?.cid || 'cid';
-        const capabilities = r.capabilities || r.runner?.capabilities || {};
-        const device = capabilities.deviceName || capabilities['appium:deviceName'] || capabilities.browserName || 'device';
+  const tests = [];
+  for (const r of results) {
+    const cid = r.cid || r.runner?.cid || 'cid';
+    const capabilities = r.capabilities || r.runner?.capabilities || {};
+    const device = capabilities.deviceName || capabilities['appium:deviceName'] || capabilities.browserName || 'device';
 
-        const suites = Array.isArray(r.suites) ? r.suites : (r.suites ? Object.values(r.suites) : []);
-        for (const s of suites) {
-            const suiteTitle = s.title || s.name || 'Suite';
-            const suiteTests = Array.isArray(s.tests) ? s.tests : (s.tests ? Object.values(s.tests) : []);
-            for (const t of suiteTests) {
-                const title = t.title || t.name || 'Test';
-                const state = t.state || t.status || (t.error ? 'failed' : 'passed');
-                const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
-                const error = t.error || t.errors || null;
+    const suites = Array.isArray(r.suites) ? r.suites : (r.suites ? Object.values(r.suites) : []);
+    for (const s of suites) {
+      const suiteTitle = s.title || s.name || 'Suite';
+      const suiteTests = Array.isArray(s.tests) ? s.tests : (s.tests ? Object.values(s.tests) : []);
+      for (const t of suiteTests) {
+        const title = t.title || t.name || 'Test';
+        const state = t.state || t.status || (t.error ? 'failed' : 'passed');
+        const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
+        const error = t.error || t.errors || null;
 
-                // Get steps and validations from parsed test files
-                const details = testDetails[title] || { steps: [], validations: [] };
+        // Get steps and validations from parsed test files
+        const details = testDetails[title] || { steps: [], validations: [] };
 
-                // Extract hooks info if available
-                const hooks = [];
-                if (s.hooks && Array.isArray(s.hooks)) {
-                    const testHooks = s.hooks.filter(h => h.associatedTest === title);
-                    for (const h of testHooks) {
-                        hooks.push({
-                            title: h.title,
-                            state: h.state,
-                            duration: h.duration
-                        });
-                    }
-                }
-
-                tests.push({
-                    cid,
-                    device,
-                    suiteTitle,
-                    title,
-                    state,
-                    duration,
-                    error,
-                    steps: details.steps,
-                    validations: details.validations,
-                    hooks,
-                    startTime: t.start,
-                    endTime: t.end
-                });
-            }
+        // Extract hooks info if available
+        const hooks = [];
+        if (s.hooks && Array.isArray(s.hooks)) {
+          const testHooks = s.hooks.filter(h => h.associatedTest === title);
+          for (const h of testHooks) {
+            hooks.push({
+              title: h.title,
+              state: h.state,
+              duration: h.duration
+            });
+          }
         }
 
-        if (tests.length === 0 && Array.isArray(r.tests)) {
-            for (const t of r.tests) {
-                const title = t.title || 'Test';
-                const state = t.state || t.status || (t.error ? 'failed' : 'passed');
-                const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
-                const error = t.error || null;
-                const details = testDetails[title] || { steps: [], validations: [] };
-                tests.push({
-                    cid,
-                    device,
-                    suiteTitle: 'Suite',
-                    title,
-                    state,
-                    duration,
-                    error,
-                    steps: details.steps,
-                    validations: details.validations,
-                    hooks: [],
-                    startTime: t.start,
-                    endTime: t.end
-                });
-            }
-        }
+        tests.push({
+          cid,
+          device,
+          suiteTitle,
+          title,
+          state,
+          duration,
+          error,
+          steps: details.steps,
+          validations: details.validations,
+          hooks,
+          startTime: t.start,
+          endTime: t.end
+        });
+      }
     }
-    return tests;
+
+    if (tests.length === 0 && Array.isArray(r.tests)) {
+      for (const t of r.tests) {
+        const title = t.title || 'Test';
+        const state = t.state || t.status || (t.error ? 'failed' : 'passed');
+        const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
+        const error = t.error || null;
+        const details = testDetails[title] || { steps: [], validations: [] };
+        tests.push({
+          cid,
+          device,
+          suiteTitle: 'Suite',
+          title,
+          state,
+          duration,
+          error,
+          steps: details.steps,
+          validations: details.validations,
+          hooks: [],
+          startTime: t.start,
+          endTime: t.end
+        });
+      }
+    }
+  }
+  return tests;
 }
 
 function summarize(tests) {
-    let duration = 0;
-    let passed = 0, failed = 0, skipped = 0;
-    for (const t of tests) {
-        duration += (typeof t.duration === 'number' ? t.duration : 0);
-        if (t.state === 'passed') passed++;
-        else if (t.state === 'failed') failed++;
-        else if (t.state === 'skipped') skipped++;
-    }
-    return { total: tests.length, passed, failed, skipped, duration };
+  let duration = 0;
+  let passed = 0, failed = 0, skipped = 0;
+  for (const t of tests) {
+    duration += (typeof t.duration === 'number' ? t.duration : 0);
+    if (t.state === 'passed') passed++;
+    else if (t.state === 'failed') failed++;
+    else if (t.state === 'skipped') skipped++;
+  }
+  return { total: tests.length, passed, failed, skipped, duration };
 }
 
 function formatDuration(ms) {
-    const s = ms / 1000;
-    if (s < 1) return `${ms}ms`;
-    if (s < 60) return `${s.toFixed(2)}s`;
-    const m = Math.floor(s / 60);
-    const rs = Math.round(s % 60);
-    return `${m}m ${rs}s`;
+  const s = ms / 1000;
+  if (s < 1) return `${ms}ms`;
+  if (s < 60) return `${s.toFixed(2)}s`;
+  const m = Math.floor(s / 60);
+  const rs = Math.round(s % 60);
+  return `${m}m ${rs}s`;
 }
 
 function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
 function renderHtml(tests) {
-    const stats = summarize(tests);
-    const passRate = stats.total ? Math.round((stats.passed / stats.total) * 100) : 0;
+  const stats = summarize(tests);
+  const passRate = stats.total ? Math.round((stats.passed / stats.total) * 100) : 0;
 
-    const rows = tests.map((t, idx) => {
-        const err = t.error ? `<pre class="error-pre">${escapeHtml(JSON.stringify(t.error, null, 2))}</pre>` : '';
-        const stateClass = t.state;
-        const joined = `${t.device} ${t.suiteTitle} ${t.title}`.toLowerCase();
+  const rows = tests.map((t, idx) => {
+    const err = t.error ? `<pre class="error-pre">${escapeHtml(JSON.stringify(t.error, null, 2))}</pre>` : '';
+    const stateClass = t.state;
+    const joined = `${t.device} ${t.suiteTitle} ${t.title}`.toLowerCase();
 
-        // Build steps HTML
-        let stepsHtml = '';
-        if (t.steps && t.steps.length > 0) {
-            stepsHtml = `
+    // Build steps HTML
+    let stepsHtml = '';
+    if (t.steps && t.steps.length > 0) {
+      stepsHtml = `
                 <div class="detail-section">
-                    <h4>📋 Steps do Teste</h4>
+                    <h4>📋 Test Steps</h4>
                     <div class="steps-list">
                         ${t.steps.map((step, i) => `
                             <div class="step-item">
@@ -293,25 +293,25 @@ function renderHtml(tests) {
                     </div>
                 </div>
             `;
-        }
+    }
 
-        // Build validations (assertions) HTML
-        let validationsHtml = '';
-        if (t.validations && t.validations.length > 0) {
-            validationsHtml = `
+    // Build validations (assertions) HTML
+    let validationsHtml = '';
+    if (t.validations && t.validations.length > 0) {
+      validationsHtml = `
                 <div class="detail-section">
-                    <h4>🔍 Validações (Assertions)</h4>
+                    <h4>🔍 Validations (Assertions)</h4>
                     <ul class="validations-list">
                         ${t.validations.map(v => `<li><span class="check-icon">✓</span> ${escapeHtml(v)}</li>`).join('')}
                     </ul>
                 </div>
             `;
-        }
+    }
 
-        // Build hooks HTML
-        let hooksHtml = '';
-        if (t.hooks && t.hooks.length > 0) {
-            hooksHtml = `
+    // Build hooks HTML
+    let hooksHtml = '';
+    if (t.hooks && t.hooks.length > 0) {
+      hooksHtml = `
                 <div class="detail-section">
                     <h4>🔗 Hooks</h4>
                     <div class="hooks-list">
@@ -325,42 +325,42 @@ function renderHtml(tests) {
                     </div>
                 </div>
             `;
-        }
+    }
 
-        // Time info
-        let timeHtml = '';
-        if (t.startTime || t.endTime) {
-            const start = t.startTime ? new Date(t.startTime).toLocaleTimeString('pt-BR') : '-';
-            const end = t.endTime ? new Date(t.endTime).toLocaleTimeString('pt-BR') : '-';
-            timeHtml = `
+    // Time info
+    let timeHtml = '';
+    if (t.startTime || t.endTime) {
+      const start = t.startTime ? new Date(t.startTime).toLocaleTimeString('en-US') : '-';
+      const end = t.endTime ? new Date(t.endTime).toLocaleTimeString('en-US') : '-';
+      timeHtml = `
                 <div class="detail-section">
-                    <h4>⏱️ Tempo de Execução</h4>
+                    <h4>⏱️ Execution Time</h4>
                     <div class="time-info">
-                        <span><strong>Início:</strong> ${start}</span>
-                        <span><strong>Fim:</strong> ${end}</span>
-                        <span><strong>Duração:</strong> ${formatDuration(t.duration)}</span>
+                        <span><strong>Start:</strong> ${start}</span>
+                        <span><strong>End:</strong> ${end}</span>
+                        <span><strong>Duration:</strong> ${formatDuration(t.duration)}</span>
                     </div>
                 </div>
             `;
-        }
+    }
 
-        // Error section
-        let errorHtml = '';
-        if (err) {
-            errorHtml = `
+    // Error section
+    let errorHtml = '';
+    if (err) {
+      errorHtml = `
                 <div class="detail-section error-section">
-                    <h4>❌ Erro</h4>
+                    <h4>❌ Error</h4>
                     ${err}
                 </div>
             `;
-        }
+    }
 
-        // Check if has any details to show
-        const hasDetails = stepsHtml || validationsHtml || hooksHtml || timeHtml || errorHtml;
-        const expandableClass = hasDetails ? 'expandable' : '';
-        const expandIcon = hasDetails ? '<span class="expand-icon">▶</span>' : '<span class="expand-icon empty"></span>';
+    // Check if has any details to show
+    const hasDetails = stepsHtml || validationsHtml || hooksHtml || timeHtml || errorHtml;
+    const expandableClass = hasDetails ? 'expandable' : '';
+    const expandIcon = hasDetails ? '<span class="expand-icon">▶</span>' : '<span class="expand-icon empty"></span>';
 
-        return `
+    return `
             <tr class="row ${stateClass} ${expandableClass}" data-state="${t.state}" data-joined="${escapeHtml(joined)}" data-idx="${idx}">
                 <td class="cell-expand">${expandIcon}</td>
                 <td class="muted">${escapeHtml(t.device)}</td>
@@ -383,15 +383,15 @@ function renderHtml(tests) {
             </tr>
             ` : ''}
         `;
-    }).join('');
+  }).join('');
 
-    const generatedAt = new Date().toLocaleString('pt-BR');
+  const generatedAt = new Date().toLocaleString('en-US');
 
-    return `<!doctype html>
-<html lang="pt-BR">
+  return `<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Relatório de Testes Mobile (WDIO)</title>
+  <title>Mobile Test Report (WDIO)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
@@ -460,32 +460,32 @@ function renderHtml(tests) {
     thead { background: var(--panel); position: sticky; top: 0; z-index: 2; }
     th, td { border-bottom: 1px solid var(--border); padding: 12px 10px; text-align: left; }
     th { font-weight: 600; font-size: 13px; color: var(--muted); }
-    
+
     /* Row styles */
     tbody tr.row { cursor: pointer; transition: background 0.15s; }
     tbody tr.row:hover { background: rgba(255,255,255,0.03); }
     tbody tr.row.expanded { background: var(--panel-alt); }
-    
+
     .cell-expand { width: 30px; text-align: center; }
     .expand-icon { display: inline-block; transition: transform 0.2s; font-size: 10px; color: var(--muted); }
     .expand-icon.empty { visibility: hidden; }
     .row.expanded .expand-icon { transform: rotate(90deg); }
-    
+
     .test-title { font-weight: 500; }
     .muted { color: var(--muted); font-size: 12px; }
-    
+
     .badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); font-weight: 500; }
     .badge.passed { background: var(--ok-bg); color: var(--ok); border-color: rgba(22,163,74,0.4); }
     .badge.failed { background: var(--fail-bg); color: var(--fail); border-color: rgba(239,68,68,0.4); }
     .badge.skipped { background: var(--skip-bg); color: var(--skip); border-color: rgba(245,158,11,0.4); }
-    
+
     /* Detail row styles */
     .detail-row { background: var(--panel); }
     .detail-row td { padding: 0; border-bottom: 2px solid var(--accent); }
-    .detail-content { 
-      padding: 20px; 
-      display: grid; 
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+    .detail-content {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
       animation: slideDown 0.2s ease-out;
     }
@@ -493,85 +493,85 @@ function renderHtml(tests) {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    
-    .detail-section { 
-      background: var(--panel-alt); 
-      border-radius: 10px; 
-      padding: 16px; 
+
+    .detail-section {
+      background: var(--panel-alt);
+      border-radius: 10px;
+      padding: 16px;
       border: 1px solid var(--border);
     }
-    .detail-section h4 { 
-      margin: 0 0 12px 0; 
-      font-size: 14px; 
-      font-weight: 600; 
+    .detail-section h4 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--accent-light);
     }
-    
+
     /* Steps styling */
     .steps-list { display: flex; flex-direction: column; gap: 10px; }
-    .step-item { 
-      background: var(--panel); 
-      border-radius: 8px; 
-      padding: 12px; 
+    .step-item {
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 12px;
       border-left: 3px solid var(--accent);
     }
     .step-header { display: flex; align-items: flex-start; gap: 10px; }
-    .step-number { 
-      background: var(--accent); 
-      color: white; 
-      width: 24px; 
-      height: 24px; 
-      border-radius: 50%; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      font-size: 12px; 
+    .step-number {
+      background: var(--accent);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
       font-weight: 600;
       flex-shrink: 0;
     }
     .step-desc { font-size: 13px; line-height: 1.4; }
-    .step-validations { 
-      margin-top: 8px; 
-      padding-left: 34px; 
-      display: flex; 
-      flex-direction: column; 
-      gap: 4px; 
+    .step-validations {
+      margin-top: 8px;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .validation-item { 
-      font-size: 12px; 
-      color: var(--ok); 
+    .validation-item {
+      font-size: 12px;
+      color: var(--ok);
       padding: 4px 8px;
       background: var(--ok-bg);
       border-radius: 4px;
     }
-    
+
     /* Validations list */
-    .validations-list { 
-      list-style: none; 
-      margin: 0; 
-      padding: 0; 
-      display: flex; 
-      flex-direction: column; 
-      gap: 6px; 
+    .validations-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .validations-list li { 
-      display: flex; 
-      align-items: center; 
-      gap: 8px; 
+    .validations-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       padding: 8px;
       background: var(--panel);
       border-radius: 6px;
     }
     .check-icon { color: var(--ok); font-weight: bold; }
-    
+
     /* Hooks */
     .hooks-list { display: flex; flex-direction: column; gap: 6px; }
-    .hook-item { 
-      display: flex; 
-      align-items: center; 
-      gap: 8px; 
-      font-size: 12px; 
+    .hook-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
       padding: 8px;
       background: var(--panel);
       border-radius: 6px;
@@ -581,38 +581,38 @@ function renderHtml(tests) {
     .hook-icon { font-size: 10px; }
     .hook-title { flex: 1; color: var(--muted); }
     .hook-duration { color: var(--muted); font-size: 11px; }
-    
+
     /* Time info */
-    .time-info { 
-      display: flex; 
-      flex-wrap: wrap; 
-      gap: 16px; 
-      font-size: 13px; 
+    .time-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
     }
-    .time-info span { 
-      background: var(--panel); 
-      padding: 8px 12px; 
-      border-radius: 6px; 
+    .time-info span {
+      background: var(--panel);
+      padding: 8px 12px;
+      border-radius: 6px;
     }
-    
+
     /* Error section */
     .error-section { border-color: var(--fail); }
     .error-section h4 { color: var(--fail); }
-    .error-pre { 
-      background: var(--panel); 
-      padding: 12px; 
-      border-radius: 6px; 
-      font-size: 11px; 
-      overflow-x: auto; 
-      white-space: pre-wrap; 
+    .error-pre {
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
       word-wrap: break-word;
       margin: 0;
       max-height: 200px;
       overflow-y: auto;
     }
-    
+
     footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; padding: 16px; border-top: 1px solid var(--border); }
-    
+
     /* Responsive */
     @media (max-width: 768px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
@@ -625,8 +625,8 @@ function renderHtml(tests) {
 <body class="dark">
   <header class="head">
     <div class="container">
-      <h1>Relatório de Testes Mobile</h1>
-      <div class="meta">Gerado em ${escapeHtml(generatedAt)} · Fonte: WDIO JSON</div>
+      <h1>Mobile Test Report</h1>
+      <div class="meta">Generated at ${escapeHtml(generatedAt)} · Source: WDIO JSON</div>
     </div>
   </header>
   <main class="container">
@@ -636,32 +636,32 @@ function renderHtml(tests) {
         <div class="value">${stats.total}</div>
       </div>
       <div class="card">
-        <div class="label">Passou</div>
+        <div class="label">Passed</div>
         <div class="value ok">${stats.passed}</div>
       </div>
       <div class="card">
-        <div class="label">Falhou</div>
+        <div class="label">Failed</div>
         <div class="value fail">${stats.failed}</div>
       </div>
       <div class="card">
-        <div class="label">Duração total</div>
+        <div class="label">Total Duration</div>
         <div class="value">${formatDuration(stats.duration)}</div>
       </div>
     </section>
     <section class="card" style="margin-top:12px">
-      <div class="label">Taxa de sucesso</div>
+      <div class="label">Success Rate</div>
       <div class="bar"><div class="fill"></div></div>
       <div class="bar-labels"><span>${passRate}%</span><span>${stats.passed}/${stats.total} passed</span></div>
     </section>
 
     <section class="tools">
-      <button class="btn active" data-filter="all">Todos</button>
-      <button class="btn" data-filter="passed">Passou</button>
-      <button class="btn" data-filter="failed">Falhou</button>
-      <button class="btn" data-filter="skipped">Pulado</button>
-      <button class="btn" id="expandAll">Expandir</button>
-      <div class="search"><input class="input" id="q" placeholder="Buscar por suite/teste/dispositivo..." /></div>
-      <button class="btn" id="theme">🌙 Tema</button>
+      <button class="btn active" data-filter="all">All</button>
+      <button class="btn" data-filter="passed">Passed</button>
+      <button class="btn" data-filter="failed">Failed</button>
+      <button class="btn" data-filter="skipped">Skipped</button>
+      <button class="btn" id="expandAll">Expand</button>
+      <div class="search"><input class="input" id="q" placeholder="Search by suite/test/device..." /></div>
+      <button class="btn" id="theme">🌙 Theme</button>
     </section>
 
     <section>
@@ -669,11 +669,11 @@ function renderHtml(tests) {
         <thead>
           <tr>
             <th class="cell-expand"></th>
-            <th>Dispositivo</th>
+            <th>Device</th>
             <th>Suite</th>
-            <th>Teste</th>
+            <th>Test</th>
             <th>Status</th>
-            <th>Duração</th>
+            <th>Duration</th>
           </tr>
         </thead>
         <tbody id="rows">
@@ -683,7 +683,7 @@ function renderHtml(tests) {
     </section>
 
     <footer>
-      📊 Relatórios brutos: reports/json (JSON), reports/junit (XML) · Clique em um teste para ver detalhes
+      📊 Raw reports: reports/json (JSON), reports/junit (XML) · Click on a test to see details
     </footer>
   </main>
   <script>
@@ -705,7 +705,7 @@ function renderHtml(tests) {
         const matchesText = !q || tr.dataset.joined.includes(q);
         const visible = matchesStatus && matchesText;
         tr.style.display = visible ? '' : 'none';
-        
+
         // Also hide/show detail row
         const idx = tr.dataset.idx;
         const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
@@ -715,18 +715,18 @@ function renderHtml(tests) {
             tr.classList.remove('expanded');
           }
         }
-        
+
         if (visible) visibleCount++;
       });
     }
 
     function toggleRow(tr) {
       if (!tr.classList.contains('expandable')) return;
-      
+
       const idx = tr.dataset.idx;
       const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
       if (!detailRow) return;
-      
+
       const isExpanded = tr.classList.contains('expanded');
       if (isExpanded) {
         tr.classList.remove('expanded');
@@ -768,14 +768,14 @@ function renderHtml(tests) {
     expandAllBtn.addEventListener('click', () => {
       const rows = tbody.querySelectorAll('tr.row.expandable');
       allExpanded = !allExpanded;
-      
+
       rows.forEach(tr => {
         if (tr.style.display === 'none') return; // Skip filtered out rows
-        
+
         const idx = tr.dataset.idx;
         const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
         if (!detailRow) return;
-        
+
         if (allExpanded) {
           tr.classList.add('expanded');
           detailRow.style.display = '';
@@ -784,8 +784,8 @@ function renderHtml(tests) {
           detailRow.style.display = 'none';
         }
       });
-      
-      expandAllBtn.textContent = allExpanded ? 'Recolher' : 'Expandir';
+
+      expandAllBtn.textContent = allExpanded ? 'Collapse' : 'Expand';
     });
   </script>
 </body>
@@ -793,22 +793,22 @@ function renderHtml(tests) {
 }
 
 function main() {
-    ensureDir(HTML_DIR);
-    const jsons = readJsonFiles(JSON_DIR);
-    if (!jsons.length) {
-        console.log('Nenhum arquivo JSON encontrado em reports/json. Execute os testes primeiro.');
-        process.exit(0);
-    }
+  ensureDir(HTML_DIR);
+  const jsons = readJsonFiles(JSON_DIR);
+  if (!jsons.length) {
+    console.log('No JSON files found in reports/json. Run the tests first.');
+    process.exit(0);
+  }
 
-    // Extract test details from source files
-    console.log('Extraindo detalhes dos testes...');
-    const testDetails = extractTestDetails(TESTS_DIR);
-    console.log(`Encontrados detalhes para ${Object.keys(testDetails).length} testes.`);
+  // Extract test details from source files
+  console.log('Extracting test details...');
+  const testDetails = extractTestDetails(TESTS_DIR);
+  console.log(`Found details for ${Object.keys(testDetails).length} tests.`);
 
-    const tests = normalize(jsons, testDetails);
-    const html = renderHtml(tests);
-    fs.writeFileSync(OUT_FILE, html, 'utf-8');
-    console.log(`Relatório HTML gerado em: ${OUT_FILE}`);
+  const tests = normalize(jsons, testDetails);
+  const html = renderHtml(tests);
+  fs.writeFileSync(OUT_FILE, html, 'utf-8');
+  console.log(`HTML report generated at: ${OUT_FILE}`);
 }
 
 main();

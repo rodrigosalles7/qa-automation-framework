@@ -459,6 +459,143 @@ mkdir -p mobile-tests/apps
 
 ---
 
+#### Step 6: Create and Start Android Emulator
+
+After installing Android Studio, you need to create and start an Android emulator before running mobile tests.
+
+<details>
+<summary><b>📱 Creating an Android Emulator (All Platforms)</b></summary>
+
+1. **Open Android Studio**
+2. **Open Virtual Device Manager:**
+   - Click on **More Actions** (or **Tools** menu) → **Virtual Device Manager**
+   - Or click the **Device Manager** icon in the toolbar
+
+3. **Create a New Virtual Device:**
+   - Click **Create Device** (or the **+** button)
+   - Select a device definition (recommended: **Pixel 6** or **Pixel 7**)
+   - Click **Next**
+
+4. **Select a System Image:**
+   - Choose a system image (recommended: **API 30** or higher with **Google APIs**)
+   - If the image isn't downloaded, click **Download** next to it
+   - Wait for the download to complete
+   - Click **Next**
+
+5. **Configure the Emulator:**
+   - Give your AVD a name (e.g., `Pixel_6_API_30`)
+   - Adjust settings if needed (default is usually fine)
+   - Click **Finish**
+
+</details>
+
+<details>
+<summary><b>🚀 Starting the Android Emulator</b></summary>
+
+**Option 1: Using Android Studio (GUI)**
+
+1. Open Android Studio
+2. Open **Virtual Device Manager** (Tools → Device Manager)
+3. Click the **Play** ▶️ button next to your emulator
+4. Wait for the emulator to fully boot (you'll see the Android home screen)
+
+**Option 2: Using Command Line**
+
+```bash
+# List all available emulators
+emulator -list-avds
+
+# Start a specific emulator (replace with your AVD name)
+emulator -avd Pixel_6_API_30
+
+# Start emulator in background (Linux/macOS)
+emulator -avd Pixel_6_API_30 &
+
+# Start with specific options
+emulator -avd Pixel_6_API_30 -no-snapshot-load  # Start fresh
+emulator -avd Pixel_6_API_30 -no-audio          # Disable audio
+```
+
+**Windows (PowerShell)**
+
+```powershell
+# List all available emulators
+emulator -list-avds
+
+# Start a specific emulator
+Start-Process emulator -ArgumentList "-avd Pixel_6_API_30"
+```
+
+</details>
+
+<details>
+<summary><b>✅ Verify Emulator is Running</b></summary>
+
+Before running mobile tests, verify that the emulator is detected:
+
+```bash
+# Check connected devices/emulators
+adb devices
+
+# Expected output (emulator running):
+# List of devices attached
+# emulator-5554   device
+
+# If you see "unauthorized" or "offline", restart the emulator
+```
+
+**Common Issues:**
+
+| Issue | Solution |
+|-------|----------|
+| `emulator: command not found` | Add `$ANDROID_HOME/emulator` to PATH |
+| `adb: command not found` | Add `$ANDROID_HOME/platform-tools` to PATH |
+| Emulator stuck on boot | Try `emulator -avd <name> -wipe-data` |
+| Device shows "offline" | Restart ADB: `adb kill-server && adb start-server` |
+
+</details>
+
+<details>
+<summary><b>🎯 Quick Start: Running Mobile Tests</b></summary>
+
+Once your emulator is running, follow these steps:
+
+```bash
+# Terminal 1: Start Appium Server
+cd mobile-tests
+npm run appium
+
+# Terminal 2: Run the tests (wait for Appium to start)
+cd mobile-tests
+npm test
+```
+
+**Complete Workflow Example:**
+
+```bash
+# 1. Start emulator (in background)
+emulator -avd Pixel_6_API_30 &
+
+# 2. Wait for emulator to boot (check with adb)
+adb wait-for-device
+
+# 3. Verify device is ready
+adb devices
+
+# 4. Navigate to mobile-tests folder
+cd mobile-tests
+
+# 5. Start Appium in one terminal
+npm run appium
+
+# 6. In another terminal, run tests
+npm test
+```
+
+</details>
+
+---
+
 ## 🔌 API Tests
 
 ### About

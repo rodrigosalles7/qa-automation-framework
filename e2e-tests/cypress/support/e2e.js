@@ -13,19 +13,19 @@ beforeEach(function () {
 afterEach(function () {
     if (this.currentTest.state === 'failed') {
         const testName = this.currentTest.title.replace(/\s/g, '_');
-        console.log(`\n❌ Teste falhou: ${this.currentTest.title}`);
+        console.log(`\n❌ Test failed: ${this.currentTest.title}`);
 
         cy.screenshot(`failed-${testName}`, { overwrite: true }).then(
             () => {
-                console.log('✅ Screenshot capturado com sucesso');
+                console.log('✅ Screenshot captured successfully');
             },
             (err) => {
-                console.log('⚠️ Não foi possível capturar screenshot:', err.message);
+                console.log('⚠️ Could not capture screenshot:', err.message);
             }
         );
     } else if (this.currentTest.state === 'passed') {
-        console.log(`\n✅ Teste passou: ${this.currentTest.title}`);
+        console.log(`\n✅ Test passed: ${this.currentTest.title}`);
     } else {
-        console.log(`\n⏭️ Teste pulado: ${this.currentTest.title}`);
+        console.log(`\n⏭️ Test skipped: ${this.currentTest.title}`);
     }
 });

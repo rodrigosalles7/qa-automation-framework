@@ -11,22 +11,22 @@ exports.config = {
     ],
     exclude: [],
 
-    // Capabilities - Configuração do dispositivo/app
+    // Capabilities - Device/app configuration
     capabilities: [{
-        // Limita a 1 instância por capability
+        // Limit to 1 instance per capability
         maxInstances: 1,
 
         platformName: 'Android',
         'appium:deviceName': 'Android Emulator',
-        // platformVersion removido para aceitar qualquer versão disponível
+        // platformVersion removed to accept any available version
         'appium:automationName': 'UiAutomator2',
         'appium:app': path.join(process.cwd(), 'apps', 'SauceLabs.apk'),
         'appium:appWaitActivity': 'com.swaglabsmobileapp.MainActivity',
         'appium:autoGrantPermissions': true,
 
-        // noReset: false força o app a resetar entre testes
+        // noReset: false forces the app to reset between tests
         'appium:noReset': false,
-        // fullReset: true desinstala e reinstala o app entre cada teste
+        // fullReset: true uninstalls and reinstalls the app between each test
         'appium:fullReset': false,
 
         'appium:newCommandTimeout': 240,
@@ -41,13 +41,13 @@ exports.config = {
     connectionRetryTimeout: 120000,
     connectionRetryCount: 3,
 
-    // Controle de paralelização - 1 teste por vez
+    // Parallelization control - 1 test at a time
     maxInstances: 1,
 
-    // Limitar specs por worker
+    // Limit specs per worker
     specFileRetries: 0,
 
-    // Desabilitar completamente compilação TypeScript
+    // Completely disable TypeScript compilation
     autoCompileOpts: {
         autoCompile: false,
         tsNodeOpts: {
@@ -56,7 +56,7 @@ exports.config = {
         }
     },
 
-    // Usar Appium instalado localmente (não global)
+    // Use locally installed Appium (not global)
     services: [['appium', {
         args: {
             relaxedSecurity: true
@@ -64,7 +64,7 @@ exports.config = {
     }]],
     framework: 'mocha',
 
-    // Reporters - Relatórios dos testes (simples)
+    // Reporters - Test reports (simple)
     reporters: [
         'spec',
         ['junit', {
@@ -87,7 +87,7 @@ exports.config = {
 
     // Hooks
     onPrepare: function () {
-        console.log('🚀 Iniciando execução dos testes mobile...');
+        console.log('🚀 Starting mobile test execution...');
     },
 
     before: function () {
@@ -95,19 +95,19 @@ exports.config = {
     },
 
     afterTest: async function (test, context, { error, passed }) {
-        console.log(`\n🔄 Finalizando teste: ${test.title}`);
+        console.log(`\n🔄 Finishing test: ${test.title}`);
 
-        // Captura screenshot em caso de erro
+        // Capture screenshot on error
         if (error) {
             const timestamp = new Date().getTime();
             await browser.saveScreenshot(`./screenshots/error-${timestamp}.png`);
-            console.log(`📸 Screenshot de erro salvo: error-${timestamp}.png`);
+            console.log(`📸 Error screenshot saved: error-${timestamp}.png`);
         }
     },
 
     onComplete: function (exitCode) {
-        console.log('✅ Testes finalizados');
-        console.log('📊 Relatórios gerados em: reports/junit (XML) e reports/json (JSON)');
-        console.log('🧾 Para gerar um HTML simples: npm run report:simple');
+        console.log('✅ Tests completed');
+        console.log('📊 Reports generated in: reports/junit (XML) and reports/json (JSON)');
+        console.log('🧾 To generate a simple HTML: npm run report:simple');
     },
 };

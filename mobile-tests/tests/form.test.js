@@ -4,7 +4,7 @@ const ProductsPage = require('../pages/ProductsPage');
 const CheckoutPage = require('../pages/CheckoutPage');
 const config = require('../config/appium.config');
 
-describe('Tarefa 2 - Preenchimento de Formulário', () => {
+describe('Task 2 - Form Filling', () => {
 
     before(async () => {
         await LoginPage.login(
@@ -13,7 +13,7 @@ describe('Tarefa 2 - Preenchimento de Formulário', () => {
         );
         await browser.pause(2000);
         const onProducts = await ProductsPage.isDisplayed();
-        expect(onProducts, 'Deve estar na tela de produtos após login inicial').to.be.true;
+        expect(onProducts, 'Should be on products screen after initial login').to.be.true;
     });
 
     beforeEach(async () => {
@@ -38,7 +38,7 @@ describe('Tarefa 2 - Preenchimento de Formulário', () => {
         }
     });
 
-    it('Deve adicionar produto, preencher formulário de checkout e finalizar compra', async () => {
+    it('Should add product, fill checkout form and complete purchase', async () => {
         await ProductsPage.selectFirstProduct();
         await browser.pause(1500);
 
@@ -53,42 +53,42 @@ describe('Tarefa 2 - Preenchimento de Formulário', () => {
         await browser.pause(1500);
 
         const cartTitle = await $('~test-Cart');
-        expect(await cartTitle.isDisplayed(), 'Deve estar na tela do carrinho').to.be.true;
+        expect(await cartTitle.isDisplayed(), 'Should be on cart screen').to.be.true;
 
         const checkoutButton = await $('~test-CHECKOUT');
         await checkoutButton.click();
         await browser.pause(1500);
 
-        expect(await CheckoutPage.isCheckoutInformationDisplayed(), 'Formulário deve estar visível').to.be.true;
+        expect(await CheckoutPage.isCheckoutInformationDisplayed(), 'Form should be visible').to.be.true;
 
-        const dadosCheckout = {
-            nome: 'João Silva',
-            sobrenome: 'Santos',
-            cep: '12345-678'
+        const checkoutData = {
+            firstName: 'John',
+            lastName: 'Smith',
+            zipCode: '12345'
         };
 
         await CheckoutPage.fillCheckoutForm(
-            dadosCheckout.nome,
-            dadosCheckout.sobrenome,
-            dadosCheckout.cep
+            checkoutData.firstName,
+            checkoutData.lastName,
+            checkoutData.zipCode
         );
 
         await CheckoutPage.clickContinue();
         await browser.pause(2000);
 
         const isOverviewDisplayed = await CheckoutPage.isCheckoutOverviewDisplayed();
-        expect(isOverviewDisplayed, 'Deve estar na tela de overview').to.be.true;
+        expect(isOverviewDisplayed, 'Should be on overview screen').to.be.true;
 
         await CheckoutPage.clickFinish();
         await browser.pause(2000);
 
         const isComplete = await CheckoutPage.isCheckoutCompleteDisplayed();
-        expect(isComplete, 'Deve exibir tela de conclusão').to.be.true;
+        expect(isComplete, 'Should display completion screen').to.be.true;
 
         await ProductsPage.logout();
     });
 
-    it('Deve validar campos obrigatórios do formulário', async () => {
+    it('Should validate required form fields', async () => {
 
         await ProductsPage.selectFirstProduct();
         await browser.pause(1500);
@@ -110,6 +110,6 @@ describe('Tarefa 2 - Preenchimento de Formulário', () => {
         await browser.pause(1000);
 
         const hasError = await CheckoutPage.isErrorMessageDisplayed();
-        expect(hasError, 'Deve exibir mensagem de erro').to.be.true;
+        expect(hasError, 'Should display error message').to.be.true;
     });
 });

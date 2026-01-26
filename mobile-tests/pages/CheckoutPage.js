@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para as telas de Checkout
+ * Page Object Model for the Checkout screens
  */
 class CheckoutPage {
-    // Seletores - Checkout Information
+    // Selectors - Checkout Information
     get fullNameField() {
         return $('~test-First Name');
     }
@@ -33,7 +33,7 @@ class CheckoutPage {
         return $('//android.view.ViewGroup[@content-desc="test-Error message"]/android.widget.TextView');
     }
 
-    // Seletores - Checkout Overview
+    // Selectors - Checkout Overview
     get checkoutTitle() {
         return $('~test-CHECKOUT: OVERVIEW');
     }
@@ -54,7 +54,7 @@ class CheckoutPage {
         return $('~test-Total');
     }
 
-    // Seletores - Checkout Complete
+    // Selectors - Checkout Complete
     get completeHeader() {
         return $('~test-CHECKOUT: COMPLETE!');
     }
@@ -67,10 +67,10 @@ class CheckoutPage {
         return $('~test-BACK HOME');
     }
 
-    // Ações - Checkout Information
+    // Actions - Checkout Information
 
     /**
-     * Verifica se está na tela de informações do checkout
+     * Checks if on the checkout information screen
      */
     async isCheckoutInformationDisplayed() {
         try {
@@ -82,7 +82,7 @@ class CheckoutPage {
     }
 
     /**
-     * Preenche o campo de nome
+     * Fills the first name field
      */
     async fillFullName(fullName) {
         await this.fullNameField.waitForDisplayed({ timeout: 10000 });
@@ -91,7 +91,7 @@ class CheckoutPage {
     }
 
     /**
-     * Preenche o campo de sobrenome
+     * Fills the last name field
      */
     async fillLastName(lastName) {
         await this.lastNameField.waitForDisplayed({ timeout: 10000 });
@@ -100,7 +100,7 @@ class CheckoutPage {
     }
 
     /**
-     * Preenche o campo de CEP
+     * Fills the zip code field
      */
     async fillZipCode(zipCode) {
         await this.zipCodeField.waitForDisplayed({ timeout: 10000 });
@@ -109,7 +109,7 @@ class CheckoutPage {
     }
 
     /**
-     * Preenche todos os campos do formulário
+     * Fills all form fields
      */
     async fillCheckoutForm(fullName, lastName, zipCode) {
         await this.fillFullName(fullName);
@@ -121,7 +121,7 @@ class CheckoutPage {
     }
 
     /**
-     * Clica no botão Continue
+     * Clicks the Continue button
      */
     async clickContinue() {
         if (await browser.isKeyboardShown()) {
@@ -133,14 +133,14 @@ class CheckoutPage {
     }
 
     /**
-     * Clica no botão Cancel
+     * Clicks the Cancel button
      */
     clickCancel() {
         MobileHelpers.clickElement(this.cancelButton);
     }
 
     /**
-     * Verifica se há mensagem de erro
+     * Checks if error message is displayed
      */
     async isErrorMessageDisplayed() {
         try {
@@ -152,7 +152,7 @@ class CheckoutPage {
     }
 
     /**
-     * Obtém o texto da mensagem de erro
+     * Gets the error message text
      */
     getErrorMessageText() {
         MobileHelpers.waitForElement(this.errorMessageText);
@@ -161,17 +161,17 @@ class CheckoutPage {
     }
 
     /**
-     * Verifica mensagem de erro específica
+     * Verifies specific error message
      */
     verifyErrorMessage(expectedText) {
         const actualText = this.getErrorMessageText();
         return actualText.includes(expectedText);
     }
 
-    // Ações - Checkout Overview
+    // Actions - Checkout Overview
 
     /**
-     * Verifica se está na tela de overview
+     * Checks if on the overview screen
      */
     async isCheckoutOverviewDisplayed() {
         try {
@@ -183,7 +183,7 @@ class CheckoutPage {
     }
 
     /**
-     * Obtém o valor do subtotal
+     * Gets the subtotal value
      */
     getItemTotal() {
         const text = MobileHelpers.getElementText(this.itemTotal);
@@ -193,7 +193,7 @@ class CheckoutPage {
     }
 
     /**
-     * Obtém o valor do imposto
+     * Gets the tax value
      */
     getTax() {
         const text = MobileHelpers.getElementText(this.tax);
@@ -202,7 +202,7 @@ class CheckoutPage {
     }
 
     /**
-     * Obtém o valor total
+     * Gets the total value
      */
     getTotal() {
         const text = MobileHelpers.getElementText(this.total);
@@ -212,7 +212,7 @@ class CheckoutPage {
     }
 
     /**
-     * Verifica se o cálculo do total está correto
+     * Verifies if the total calculation is correct
      */
     verifyTotalCalculation() {
         const itemTotal = this.getItemTotal();
@@ -221,21 +221,21 @@ class CheckoutPage {
         const expectedTotal = itemTotal + tax;
 
         const isCorrect = Math.abs(total - expectedTotal) < 0.01;
-        console.log(`🧮 Verificação de cálculo:
+        console.log(`🧮 Calculation verification:
             - Subtotal: $${itemTotal}
-            - Imposto: $${tax}
-            - Total Esperado: $${expectedTotal}
-            - Total Atual: $${total}
-            - Correto: ${isCorrect}`);
+            - Tax: $${tax}
+            - Expected Total: $${expectedTotal}
+            - Actual Total: $${total}
+            - Correct: ${isCorrect}`);
 
         return isCorrect;
     }
 
     /**
-     * Clica no botão Finish
+     * Clicks the Finish button
      */
     async clickFinish() {
-        // Scroll down para garantir que o botão FINISH está visível
+        // Scroll down to ensure the FINISH button is visible
         await browser.execute('mobile: scrollGesture', {
             left: 100,
             top: 1000,
@@ -250,10 +250,10 @@ class CheckoutPage {
         await this.finishButton.click();
     }
 
-    // Ações - Checkout Complete
+    // Actions - Checkout Complete
 
     /**
-     * Verifica se está na tela de conclusão
+     * Checks if on the completion screen
      */
     async isCheckoutCompleteDisplayed() {
         try {
@@ -265,26 +265,26 @@ class CheckoutPage {
     }
 
     /**
-     * Verifica mensagem de agradecimento
+     * Checks thank you message
      */
     isThankYouMessageDisplayed() {
         try {
             return this.thankYouMessage.isDisplayed();
         } catch (error) {
-            // Texto pode variar, vamos verificar de outra forma
+            // Text may vary, let's verify another way
             return this.completeHeader.isDisplayed();
         }
     }
 
     /**
-     * Clica no botão Back Home
+     * Clicks the Back Home button
      */
     clickBackHome() {
         MobileHelpers.clickElement(this.backHomeButton);
     }
 
     /**
-     * Verifica conclusão do checkout completo
+     * Verifies complete checkout completion
      */
     verifyCheckoutComplete() {
         const headerVisible = this.completeHeader.isDisplayed();
@@ -294,14 +294,14 @@ class CheckoutPage {
     }
 
     /**
-     * Tira screenshot da tela de checkout
+     * Takes a screenshot of the checkout screen
      */
     takeScreenshot(name = 'checkout-page') {
         return MobileHelpers.takeScreenshot(name);
     }
 
     /**
-     * Limpa todos os campos do formulário
+     * Clears all form fields
      */
     clearForm() {
         this.fullNameField.clearValue();
@@ -310,7 +310,7 @@ class CheckoutPage {
     }
 
     /**
-     * Scroll para o botão de continue/finish
+     * Scrolls to the continue/finish button
      */
     scrollToButton() {
         MobileHelpers.scrollDown(0.3);

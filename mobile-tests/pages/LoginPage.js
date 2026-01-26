@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para a tela de Login
+ * Page Object Model for the Login screen
  */
 class LoginPage {
-    // Seletores usando acessibilidade ID e XPath
+    // Selectors using accessibility ID and XPath
     get usernameField() {
         return $('~test-Username');
     }
@@ -18,7 +18,7 @@ class LoginPage {
     }
 
     get errorMessage() {
-        // Mensagem de erro pode aparecer em diferentes formatos
+        // Error message may appear in different formats
         return $('//*[@content-desc="test-Error message"]');
     }
 
@@ -30,10 +30,10 @@ class LoginPage {
         return $('~test-Login');
     }
 
-    // Ações
+    // Actions
 
     /**
-     * Verifica se a página de login está visível
+     * Checks if the login page is visible
      */
     async isDisplayed() {
         await this.loginContainer.waitForDisplayed({ timeout: 10000 });
@@ -41,7 +41,7 @@ class LoginPage {
     }
 
     /**
-     * Preenche o campo de usuário
+     * Fills the username field
      */
     async fillUsername(username) {
         await this.usernameField.waitForDisplayed({ timeout: 10000 });
@@ -50,7 +50,7 @@ class LoginPage {
     }
 
     /**
-     * Preenche o campo de senha
+     * Fills the password field
      */
     async fillPassword(password) {
         await this.passwordField.waitForDisplayed({ timeout: 10000 });
@@ -59,7 +59,7 @@ class LoginPage {
     }
 
     /**
-     * Clica no botão de login
+     * Clicks the login button
      */
     async clickLoginButton() {
         try {
@@ -68,14 +68,14 @@ class LoginPage {
                 await browser.hideKeyboard();
             }
         } catch (e) {
-            // Teclado pode não estar visível
+            // Keyboard may not be visible
         }
         await this.loginButton.waitForDisplayed({ timeout: 10000 });
         await this.loginButton.click();
     }
 
     /**
-     * Realiza o login completo
+     * Performs the complete login
      */
     async login(username, password) {
         await this.fillUsername(username);
@@ -84,7 +84,7 @@ class LoginPage {
     }
 
     /**
-     * Verifica se a mensagem de erro está visível
+     * Checks if the error message is visible
      */
     async isErrorMessageDisplayed() {
         try {
@@ -96,7 +96,7 @@ class LoginPage {
     }
 
     /**
-     * Obtém o texto da mensagem de erro
+     * Gets the error message text
      */
     async getErrorMessageText() {
         await this.errorMessageText.waitForDisplayed({ timeout: 5000 });
@@ -105,7 +105,7 @@ class LoginPage {
     }
 
     /**
-     * Verifica se contém texto de erro específico
+     * Checks if it contains specific error text
      */
     verifyErrorMessage(expectedText) {
         const actualText = this.getErrorMessageText();
@@ -113,7 +113,7 @@ class LoginPage {
     }
 
     /**
-     * Limpa os campos de login
+     * Clears the login fields
      */
     clearFields() {
         this.usernameField.clearValue();
@@ -121,7 +121,7 @@ class LoginPage {
     }
 
     /**
-     * Verifica se os campos estão vazios
+     * Checks if the fields are empty
      */
     areFieldsEmpty() {
         const usernameValue = this.usernameField.getText();
@@ -130,14 +130,14 @@ class LoginPage {
     }
 
     /**
-     * Verifica se o botão de login está habilitado
+     * Checks if the login button is enabled
      */
     isLoginButtonEnabled() {
         return this.loginButton.isEnabled();
     }
 
     /**
-     * Tira screenshot da tela de login
+     * Takes a screenshot of the login screen
      */
     takeScreenshot(name = 'login-page') {
         return MobileHelpers.takeScreenshot(name);
