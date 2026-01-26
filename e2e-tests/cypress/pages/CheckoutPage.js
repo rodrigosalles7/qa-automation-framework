@@ -1,10 +1,6 @@
-/**
- * Page Object Model para as páginas de Checkout
- */
 const CheckoutPageLocators = require('../locators/CheckoutPage.locators');
 
 class CheckoutPage {
-    // Ações - Cart Page
     verifyCartPage() {
         cy.url().should('include', '/cart.html');
     }
@@ -35,7 +31,6 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.checkoutButton).should('be.visible');
     }
 
-    // Ações - Checkout Information Page
     verifyCheckoutInformationPage() {
         cy.url().should('include', '/checkout-step-one.html');
         cy.get(CheckoutPageLocators.firstNameInput).should('be.visible');
@@ -77,7 +72,6 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.errorMessage).should('contain.text', expectedMessage);
     }
 
-    // Ações - Checkout Overview Page
     verifyCheckoutOverviewPage() {
         cy.url().should('include', '/checkout-step-two.html');
         cy.get(CheckoutPageLocators.itemTotal).should('be.visible');
@@ -100,7 +94,6 @@ class CheckoutPage {
     }
 
     verifyTotalIsCorrect() {
-        // Extrai os valores e valida se o total está correto
         cy.get(CheckoutPageLocators.itemTotal).invoke('text').then((itemText) => {
             const itemValue = parseFloat(itemText.replace('Item total: $', ''));
 
@@ -121,7 +114,6 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.finishButton).click();
     }
 
-    // Ações - Checkout Complete Page
     verifyCheckoutCompletePage() {
         cy.url().should('include', '/checkout-complete.html');
         cy.get(CheckoutPageLocators.completeHeader).should('be.visible');

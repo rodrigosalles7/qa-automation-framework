@@ -1,16 +1,11 @@
 import { APIResponse, expect } from '@playwright/test';
 
 export class APIHelpers {
-    /**
-     * Valida status code da resposta
-     */
+
     static async validateStatusCode(response: APIResponse, expectedStatus: number) {
         expect(response.status()).toBe(expectedStatus);
     }
 
-    /**
-     * Valida headers da resposta
-     */
     static async validateHeaders(response: APIResponse, expectedHeaders: Record<string, string>) {
         const headers = response.headers();
 
@@ -19,9 +14,6 @@ export class APIHelpers {
         }
     }
 
-    /**
-     * Valida estrutura do corpo da resposta
-     */
     static async validateResponseBody(response: APIResponse, schema: any) {
         const body = await response.json();
 
@@ -37,34 +29,22 @@ export class APIHelpers {
         return body;
     }
 
-    /**
-     * Valida que a resposta contém os campos esperados
-     */
     static validateFields(body: any, expectedFields: string[]) {
         expectedFields.forEach(field => {
             expect(body).toHaveProperty(field);
         });
     }
 
-    /**
-     * Valida que um array não está vazio
-     */
     static validateNonEmptyArray(data: any[]) {
         expect(Array.isArray(data)).toBeTruthy();
         expect(data.length).toBeGreaterThan(0);
     }
 
-    /**
-     * Valida que um array está vazio
-     */
     static validateEmptyArray(data: any[]) {
         expect(Array.isArray(data)).toBeTruthy();
         expect(data.length).toBe(0);
     }
 
-    /**
-     * Gera dados aleatórios para testes
-     */
     static generateRandomData() {
         return {
             id: Date.now(),

@@ -1,4 +1,3 @@
-# language: en
 Feature: E-commerce Checkout Flow
 
     As an e-commerce customer

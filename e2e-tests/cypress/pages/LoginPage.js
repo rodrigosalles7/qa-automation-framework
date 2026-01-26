@@ -1,11 +1,7 @@
-/**
- * Page Object Model para a página de Login
- */
 const LoginPageLocators = require('../locators/LoginPage.locators');
 
 class LoginPage {
 
-    // Ações
     visit() {
         cy.visit('/');
         cy.url().should('include', 'saucedemo.com');
@@ -35,7 +31,6 @@ class LoginPage {
         this.clickLogin();
     }
 
-    // Validações
     verifyErrorMessage(expectedMessage) {
         cy.get(LoginPageLocators.errorMessage).should('be.visible');
         cy.get(LoginPageLocators.errorMessage).should('contain.text', expectedMessage);

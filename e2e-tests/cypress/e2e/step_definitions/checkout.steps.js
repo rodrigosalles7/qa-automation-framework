@@ -3,14 +3,12 @@ const LoginPage = require('../../pages/LoginPage');
 const ProductsPage = require('../../pages/ProductsPage');
 const CheckoutPage = require('../../pages/CheckoutPage');
 
-// Given Steps
 Given('that I am logged in to the system as {string}', (username) => {
     LoginPage.visit();
     LoginPage.login(username, 'secret_sauce');
     ProductsPage.verifyPageIsDisplayed();
 });
 
-// When Steps
 When('I add the product {string} to the cart', (productName) => {
     ProductsPage.addProductToCart(productName);
 });
@@ -52,7 +50,6 @@ When('I fill in the checkout data:', (dataTable) => {
     );
 });
 
-// Then Steps
 Then('the cart badge should show {string}', (expectedCount) => {
     ProductsPage.verifyCartBadge(expectedCount);
 });

@@ -3,22 +3,16 @@ import { check, sleep } from 'k6';
 import { Trend, Rate, Counter } from 'k6/metrics';
 import { htmlReport } from 'https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js';
 
-// =========================
-// Custom Metrics
-// =========================
 export const apiLatency = new Trend('api_latency', true); // trend por default em ms
 export const businessErrors = new Rate('business_errors');
 export const requests = new Counter('requests');
 
-// =========================
-// Test Configuration
-// =========================
 export const options = {
     scenarios: {
         load_test: {
             executor: 'constant-vus',
-            vus: 5,
-            duration: '10s',
+            vus: 500,
+            duration: '5m',
         },
     },
     thresholds: {
@@ -29,9 +23,6 @@ export const options = {
     },
 };
 
-// =========================
-// Test Logic
-// =========================
 export default function () {
     const res = http.get('https://fakestoreapi.com/products', {
         tags: { endpoint: 'GET /products' },
@@ -55,12 +46,9 @@ export default function () {
 
     businessErrors.add(!success);
 
-    sleep(1); // think time simples e realista
+    sleep(1);
 }
 
-// =========================
-// Native Report Generation
-// =========================
 export function handleSummary(data) {
     return {
         'summary.html': htmlReport(data),

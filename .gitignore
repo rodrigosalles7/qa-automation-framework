@@ -7,8 +7,6 @@ yarn.lock
 test-results/
 results/
 reports/
-allure-results/
-allure-report/
 cucumber-reports/
 
 # Playwright

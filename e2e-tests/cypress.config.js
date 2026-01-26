@@ -12,7 +12,6 @@ module.exports = defineConfig({
         viewportWidth: 1280,
         viewportHeight: 720,
 
-        // Captura screenshots e videos
         screenshotOnRunFailure: true,
         trashAssetsBeforeRuns: false,
 

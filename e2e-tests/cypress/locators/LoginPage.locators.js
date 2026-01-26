@@ -1,6 +1,3 @@
-/**
- * Locators para a página de Login
- */
 const LoginPageLocators = {
     usernameInput: '[data-test="username"]',
     passwordInput: '[data-test="password"]',

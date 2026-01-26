@@ -1,4 +1,3 @@
-# language: en
 Feature: Login to Sauce Demo
 
     As a user of the system

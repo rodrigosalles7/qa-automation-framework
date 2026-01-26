@@ -8,7 +8,6 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
-    "test:report": "allure generate allure-results --clean -o allure-report && allure open allure-report",
     "test:products": "playwright test tests/products.spec.ts",
     "test:users": "playwright test tests/users.spec.ts",
     "test:carts": "playwright test tests/carts.spec.ts"
@@ -22,8 +21,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "allure-playwright": "^3.4.5"
+    "@playwright/test": "^1.57.0"
   },
   "directories": {
     "test": "tests"

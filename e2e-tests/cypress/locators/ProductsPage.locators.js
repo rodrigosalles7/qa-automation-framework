@@ -1,6 +1,3 @@
-/**
- * Locators para a página de Produtos
- */
 const ProductsPageLocators = {
     pageTitle: '[data-test="title"]',
     productsList: '[data-test="inventory-item"]',

@@ -1,10 +1,6 @@
-/**
- * Page Object Model para a página de Produtos
- */
 const ProductsPageLocators = require('../locators/ProductsPage.locators');
 
 class ProductsPage {
-    // Ações
     verifyPageTitle(expectedTitle) {
         cy.get(ProductsPageLocators.pageTitle).should('be.visible');
         cy.get(ProductsPageLocators.pageTitle).should('have.text', expectedTitle);
@@ -69,7 +65,6 @@ class ProductsPage {
     }
 
     verifyProductsAreSorted(sortOption) {
-        // Implementar validação de ordenação conforme necessário
         cy.get(ProductsPageLocators.productSortContainer)
             .should('have.value', sortOption);
     }
