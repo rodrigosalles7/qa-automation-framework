@@ -95,7 +95,7 @@ jobs:
 
       - name: Install API test dependencies
         working-directory: ./api-tests
-        run: npm ci
+        run: npm install
 
       - name: Install Playwright browsers
         working-directory: ./api-tests
@@ -131,7 +131,7 @@ jobs:
 
       - name: Install E2E test dependencies
         working-directory: ./e2e-tests
-        run: npm ci
+        run: npm install
 
       - name: Run Cypress E2E Tests
         working-directory: ./e2e-tests
@@ -233,12 +233,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install root dependencies
-        run: npm install
-
       - name: Install mobile test dependencies
         working-directory: ./mobile-tests
-        run: npm ci
+        run: npm install
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
