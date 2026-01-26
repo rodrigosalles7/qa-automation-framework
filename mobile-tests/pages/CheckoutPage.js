@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para as telas de Checkout
+ * Page Object Model for the Checkout screens
  */
 class CheckoutPage {
-    // Seletores - Checkout Information
+    // Selectors - Checkout Information
     get fullNameField() {
         return $('~test-First Name');
     }
@@ -33,7 +33,7 @@ class CheckoutPage {
         return $('//android.view.ViewGroup[@content-desc="test-Error message"]/android.widget.TextView');
     }
 
-    // Seletores - Checkout Overview
+    // Selectors - Checkout Overview
     get checkoutTitle() {
         return $('~test-CHECKOUT: OVERVIEW');
     }
@@ -54,7 +54,7 @@ class CheckoutPage {
         return $('~test-Total');
     }
 
-    // Seletores - Checkout Complete
+    // Selectors - Checkout Complete
     get completeHeader() {
         return $('~test-CHECKOUT: COMPLETE!');
     }
@@ -67,119 +67,123 @@ class CheckoutPage {
         return $('~test-BACK HOME');
     }
 
-    // Ações - Checkout Information
+    // Actions - Checkout Information
 
     /**
-     * Verifica se está na tela de informações do checkout
+     * Checks if on the checkout information screen
      */
-    isCheckoutInformationDisplayed() {
+    async isCheckoutInformationDisplayed() {
         try {
-            MobileHelpers.waitForElement(this.fullNameField, 5000);
-            return this.fullNameField.isDisplayed();
+            await this.fullNameField.waitForDisplayed({ timeout: 5000 });
+            return await this.fullNameField.isDisplayed();
         } catch (error) {
             return false;
         }
     }
 
     /**
-     * Preenche o campo de nome
+     * Fills the first name field
      */
-    fillFullName(fullName) {
-        MobileHelpers.fillField(this.fullNameField, fullName);
-        console.log(`✏️ Nome preenchido: ${fullName}`);
+    async fillFullName(fullName) {
+        await this.fullNameField.waitForDisplayed({ timeout: 10000 });
+        await this.fullNameField.clearValue();
+        await this.fullNameField.setValue(fullName);
     }
 
     /**
-     * Preenche o campo de sobrenome
+     * Fills the last name field
      */
-    fillLastName(lastName) {
-        MobileHelpers.fillField(this.lastNameField, lastName);
-        console.log(`✏️ Sobrenome preenchido: ${lastName}`);
+    async fillLastName(lastName) {
+        await this.lastNameField.waitForDisplayed({ timeout: 10000 });
+        await this.lastNameField.clearValue();
+        await this.lastNameField.setValue(lastName);
     }
 
     /**
-     * Preenche o campo de CEP
+     * Fills the zip code field
      */
-    fillZipCode(zipCode) {
-        MobileHelpers.fillField(this.zipCodeField, zipCode);
-        console.log(`✏️ CEP preenchido: ${zipCode}`);
+    async fillZipCode(zipCode) {
+        await this.zipCodeField.waitForDisplayed({ timeout: 10000 });
+        await this.zipCodeField.clearValue();
+        await this.zipCodeField.setValue(zipCode);
     }
 
     /**
-     * Preenche todos os campos do formulário
+     * Fills all form fields
      */
-    fillCheckoutForm(fullName, lastName, zipCode) {
-        console.log(`📝 Preenchendo formulário de checkout...`);
-        this.fillFullName(fullName);
-        this.fillLastName(lastName);
-        this.fillZipCode(zipCode);
-        MobileHelpers.hideKeyboard();
+    async fillCheckoutForm(fullName, lastName, zipCode) {
+        await this.fillFullName(fullName);
+        await this.fillLastName(lastName);
+        await this.fillZipCode(zipCode);
+        if (await browser.isKeyboardShown()) {
+            await browser.hideKeyboard();
+        }
     }
 
     /**
-     * Clica no botão Continue
+     * Clicks the Continue button
      */
-    clickContinue() {
-        MobileHelpers.hideKeyboard();
-        MobileHelpers.wait(500);
-        MobileHelpers.clickElement(this.continueButton);
-        console.log(`➡️ Botão Continue clicado`);
+    async clickContinue() {
+        if (await browser.isKeyboardShown()) {
+            await browser.hideKeyboard();
+        }
+        await browser.pause(500);
+        await this.continueButton.waitForDisplayed({ timeout: 10000 });
+        await this.continueButton.click();
     }
 
     /**
-     * Clica no botão Cancel
+     * Clicks the Cancel button
      */
     clickCancel() {
         MobileHelpers.clickElement(this.cancelButton);
-        console.log(`❌ Checkout cancelado`);
     }
 
     /**
-     * Verifica se há mensagem de erro
+     * Checks if error message is displayed
      */
-    isErrorMessageDisplayed() {
+    async isErrorMessageDisplayed() {
         try {
-            MobileHelpers.waitForElement(this.errorMessageText, 3000);
-            return this.errorMessageText.isDisplayed();
+            await this.errorMessageText.waitForDisplayed({ timeout: 3000 });
+            return await this.errorMessageText.isDisplayed();
         } catch (error) {
             return false;
         }
     }
 
     /**
-     * Obtém o texto da mensagem de erro
+     * Gets the error message text
      */
     getErrorMessageText() {
         MobileHelpers.waitForElement(this.errorMessageText);
         const errorText = this.errorMessageText.getText();
-        console.log(`❌ Erro no checkout: ${errorText}`);
         return errorText;
     }
 
     /**
-     * Verifica mensagem de erro específica
+     * Verifies specific error message
      */
     verifyErrorMessage(expectedText) {
         const actualText = this.getErrorMessageText();
         return actualText.includes(expectedText);
     }
 
-    // Ações - Checkout Overview
+    // Actions - Checkout Overview
 
     /**
-     * Verifica se está na tela de overview
+     * Checks if on the overview screen
      */
-    isCheckoutOverviewDisplayed() {
+    async isCheckoutOverviewDisplayed() {
         try {
-            MobileHelpers.waitForElement(this.checkoutTitle, 5000);
-            return this.checkoutTitle.isDisplayed();
+            await this.checkoutTitle.waitForDisplayed({ timeout: 5000 });
+            return await this.checkoutTitle.isDisplayed();
         } catch (error) {
             return false;
         }
     }
 
     /**
-     * Obtém o valor do subtotal
+     * Gets the subtotal value
      */
     getItemTotal() {
         const text = MobileHelpers.getElementText(this.itemTotal);
@@ -189,17 +193,16 @@ class CheckoutPage {
     }
 
     /**
-     * Obtém o valor do imposto
+     * Gets the tax value
      */
     getTax() {
         const text = MobileHelpers.getElementText(this.tax);
         const value = text.replace('Tax: $', '').trim();
-        console.log(`💰 Imposto: $${value}`);
         return parseFloat(value);
     }
 
     /**
-     * Obtém o valor total
+     * Gets the total value
      */
     getTotal() {
         const text = MobileHelpers.getElementText(this.total);
@@ -209,7 +212,7 @@ class CheckoutPage {
     }
 
     /**
-     * Verifica se o cálculo do total está correto
+     * Verifies if the total calculation is correct
      */
     verifyTotalCalculation() {
         const itemTotal = this.getItemTotal();
@@ -218,92 +221,96 @@ class CheckoutPage {
         const expectedTotal = itemTotal + tax;
 
         const isCorrect = Math.abs(total - expectedTotal) < 0.01;
-        console.log(`🧮 Verificação de cálculo:
+        console.log(`🧮 Calculation verification:
             - Subtotal: $${itemTotal}
-            - Imposto: $${tax}
-            - Total Esperado: $${expectedTotal}
-            - Total Atual: $${total}
-            - Correto: ${isCorrect}`);
+            - Tax: $${tax}
+            - Expected Total: $${expectedTotal}
+            - Actual Total: $${total}
+            - Correct: ${isCorrect}`);
 
         return isCorrect;
     }
 
     /**
-     * Clica no botão Finish
+     * Clicks the Finish button
      */
-    clickFinish() {
-        MobileHelpers.scrollToElement(this.finishButton);
-        MobileHelpers.clickElement(this.finishButton);
-        console.log(`✅ Finalizando compra...`);
+    async clickFinish() {
+        // Scroll down to ensure the FINISH button is visible
+        await browser.execute('mobile: scrollGesture', {
+            left: 100,
+            top: 1000,
+            width: 900,
+            height: 1000,
+            direction: 'down',
+            percent: 3.0
+        });
+        await browser.pause(1000);
+
+        await this.finishButton.waitForDisplayed({ timeout: 10000 });
+        await this.finishButton.click();
     }
 
-    // Ações - Checkout Complete
+    // Actions - Checkout Complete
 
     /**
-     * Verifica se está na tela de conclusão
+     * Checks if on the completion screen
      */
-    isCheckoutCompleteDisplayed() {
+    async isCheckoutCompleteDisplayed() {
         try {
-            MobileHelpers.waitForElement(this.completeHeader, 10000);
-            return this.completeHeader.isDisplayed();
+            await this.completeHeader.waitForDisplayed({ timeout: 10000 });
+            return await this.completeHeader.isDisplayed();
         } catch (error) {
             return false;
         }
     }
 
     /**
-     * Verifica mensagem de agradecimento
+     * Checks thank you message
      */
     isThankYouMessageDisplayed() {
         try {
             return this.thankYouMessage.isDisplayed();
         } catch (error) {
-            // Texto pode variar, vamos verificar de outra forma
+            // Text may vary, let's verify another way
             return this.completeHeader.isDisplayed();
         }
     }
 
     /**
-     * Clica no botão Back Home
+     * Clicks the Back Home button
      */
     clickBackHome() {
         MobileHelpers.clickElement(this.backHomeButton);
-        console.log(`🏠 Voltando para home...`);
     }
 
     /**
-     * Verifica conclusão do checkout completo
+     * Verifies complete checkout completion
      */
     verifyCheckoutComplete() {
         const headerVisible = this.completeHeader.isDisplayed();
         const backHomeVisible = this.backHomeButton.isDisplayed();
 
-        console.log(`✅ Checkout completo verificado:
-            - Header visível: ${headerVisible}
-            - Botão Back Home visível: ${backHomeVisible}`);
-
         return headerVisible && backHomeVisible;
     }
 
     /**
-     * Tira screenshot da tela de checkout
+     * Takes a screenshot of the checkout screen
      */
     takeScreenshot(name = 'checkout-page') {
         return MobileHelpers.takeScreenshot(name);
     }
 
     /**
-     * Limpa todos os campos do formulário
+     * Clears all form fields
      */
     clearForm() {
         this.fullNameField.clearValue();
         this.lastNameField.clearValue();
         this.zipCodeField.clearValue();
-        console.log(`🧹 Formulário limpo`);
     }
 
     /**
-     * Scroll para o botão de continue/finish
+     * Scrolls to the continue/finish button
      */
     scrollToButton() {
         MobileHelpers.scrollDown(0.3);

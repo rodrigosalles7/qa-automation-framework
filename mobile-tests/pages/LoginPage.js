@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para a tela de Login
+ * Page Object Model for the Login screen
  */
 class LoginPage {
-    // Seletores usando acessibilidade ID e XPath
+    // Selectors using accessibility ID and XPath
     get usernameField() {
         return $('~test-Username');
     }
@@ -18,7 +18,7 @@ class LoginPage {
     }
 
     get errorMessage() {
-        // Mensagem de erro pode aparecer em diferentes formatos
+        // Error message may appear in different formats
         return $('//*[@content-desc="test-Error message"]');
     }
 
@@ -30,79 +30,82 @@ class LoginPage {
         return $('~test-Login');
     }
 
-    // Ações
+    // Actions
 
     /**
-     * Verifica se a página de login está visível
+     * Checks if the login page is visible
      */
-    isDisplayed() {
-        MobileHelpers.waitForElement(this.loginContainer);
-        return this.loginContainer.isDisplayed();
+    async isDisplayed() {
+        await this.loginContainer.waitForDisplayed({ timeout: 10000 });
+        return await this.loginContainer.isDisplayed();
     }
 
     /**
-     * Preenche o campo de usuário
+     * Fills the username field
      */
-    fillUsername(username) {
-        MobileHelpers.waitForElement(this.usernameField);
-        this.usernameField.clearValue();
-        this.usernameField.setValue(username);
-        console.log(`✏️ Username preenchido: ${username}`);
+    async fillUsername(username) {
+        await this.usernameField.waitForDisplayed({ timeout: 10000 });
+        await this.usernameField.clearValue();
+        await this.usernameField.setValue(username);
     }
 
     /**
-     * Preenche o campo de senha
+     * Fills the password field
      */
-    fillPassword(password) {
-        MobileHelpers.waitForElement(this.passwordField);
-        this.passwordField.clearValue();
-        this.passwordField.setValue(password);
-        console.log(`✏️ Password preenchido`);
+    async fillPassword(password) {
+        await this.passwordField.waitForDisplayed({ timeout: 10000 });
+        await this.passwordField.clearValue();
+        await this.passwordField.setValue(password);
     }
 
     /**
-     * Clica no botão de login
+     * Clicks the login button
      */
-    clickLoginButton() {
-        MobileHelpers.hideKeyboard();
-        MobileHelpers.clickElement(this.loginButton);
-        console.log(`🖱️ Botão de login clicado`);
-    }
-
-    /**
-     * Realiza o login completo
-     */
-    login(username, password) {
-        console.log(`🔐 Fazendo login com usuário: ${username}`);
-        this.fillUsername(username);
-        this.fillPassword(password);
-        this.clickLoginButton();
-    }
-
-    /**
-     * Verifica se a mensagem de erro está visível
-     */
-    isErrorMessageDisplayed() {
+    async clickLoginButton() {
         try {
-            MobileHelpers.waitForElement(this.errorMessage, 5000);
-            return this.errorMessage.isDisplayed();
+            const isKeyboardShown = await browser.isKeyboardShown();
+            if (isKeyboardShown) {
+                await browser.hideKeyboard();
+            }
+        } catch (e) {
+            // Keyboard may not be visible
+        }
+        await this.loginButton.waitForDisplayed({ timeout: 10000 });
+        await this.loginButton.click();
+    }
+
+    /**
+     * Performs the complete login
+     */
+    async login(username, password) {
+        await this.fillUsername(username);
+        await this.fillPassword(password);
+        await this.clickLoginButton();
+    }
+
+    /**
+     * Checks if the error message is visible
+     */
+    async isErrorMessageDisplayed() {
+        try {
+            await this.errorMessage.waitForDisplayed({ timeout: 5000 });
+            return await this.errorMessage.isDisplayed();
         } catch (error) {
             return false;
         }
     }
 
     /**
-     * Obtém o texto da mensagem de erro
+     * Gets the error message text
      */
-    getErrorMessageText() {
-        MobileHelpers.waitForElement(this.errorMessageText);
-        const errorText = this.errorMessageText.getText();
-        console.log(`❌ Mensagem de erro: ${errorText}`);
+    async getErrorMessageText() {
+        await this.errorMessageText.waitForDisplayed({ timeout: 5000 });
+        const errorText = await this.errorMessageText.getText();
         return errorText;
     }
 
     /**
-     * Verifica se contém texto de erro específico
+     * Checks if it contains specific error text
      */
     verifyErrorMessage(expectedText) {
         const actualText = this.getErrorMessageText();
@@ -110,16 +113,15 @@ class LoginPage {
     }
 
     /**
-     * Limpa os campos de login
+     * Clears the login fields
      */
     clearFields() {
         this.usernameField.clearValue();
         this.passwordField.clearValue();
-        console.log(`🧹 Campos limpos`);
     }
 
     /**
-     * Verifica se os campos estão vazios
+     * Checks if the fields are empty
      */
     areFieldsEmpty() {
         const usernameValue = this.usernameField.getText();
@@ -128,14 +130,14 @@ class LoginPage {
     }
 
     /**
-     * Verifica se o botão de login está habilitado
+     * Checks if the login button is enabled
      */
     isLoginButtonEnabled() {
         return this.loginButton.isEnabled();
     }
 
     /**
-     * Tira screenshot da tela de login
+     * Takes a screenshot of the login screen
      */
     takeScreenshot(name = 'login-page') {
         return MobileHelpers.takeScreenshot(name);

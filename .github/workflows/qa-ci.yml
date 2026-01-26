@@ -67,7 +67,7 @@ jobs:
             [[ "$TITLE" == *"mobile"* ]] && RUN_MOBILE=true
             [[ "$TITLE" == *"all"* ]] && RUN_ALL=true
 
-            # Se nenhum foi especificado, roda todos
+            # If none was specified, run all
             if [[ "$RUN_API" == false && "$RUN_E2E" == false && "$RUN_PERF" == false && "$RUN_MOBILE" == false ]]; then
               RUN_ALL=true
             fi
@@ -212,13 +212,13 @@ jobs:
           name: performance-html-report
           path: performance-tests/summary.html
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: ignore
 
   mobile-tests:
     name: Mobile Tests (Appium)
     needs: detect-tests
     if: needs.detect-tests.outputs.run_mobile == 'true' || needs.detect-tests.outputs.run_all == 'true'
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Checkout code
@@ -227,8 +227,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -240,6 +239,11 @@ jobs:
         working-directory: ./mobile-tests
         run: npm install
 
+      - name: Install Appium globally
+        run: |
+          npm install -g appium@3.1.2
+          appium driver install uiautomator2
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
@@ -249,6 +253,34 @@ jobs:
           mkdir -p apps
           curl -L -o apps/SauceLabs.apk https://github.com/saucelabs/sample-app-mobile/releases/download/2.7.1/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk 2>&1 || echo "⚠️ Failed to download APK, tests may use different app"
 
+      - name: Prepare report directories
+        working-directory: ./mobile-tests
+        run: |
+          mkdir -p reports/html reports/json reports/junit screenshots
+
+      - name: Enable KVM permissions
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start Appium Server
+        run: |
+          nohup appium server \
+            --port=4723 \
+            --address=127.0.0.1 \
+            --relaxed-security \
+            2>&1 > appium.log &
+          sleep 5
+
+      - name: Remove ts-node ESM loader
+        working-directory: ./mobile-tests
+        run: |
+          # Remove ts-node from node_modules to prevent ESM loader issues
+          rm -rf node_modules/ts-node node_modules/.bin/ts-node node_modules/.bin/ts-node-esm 2>/dev/null || true
+          # Remove ts-node from appium dependencies
+          find node_modules -name "ts-node" -type d -exec rm -rf {} + 2>/dev/null || true
+
       - name: Run Mobile Tests with Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -256,14 +288,21 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_5
-          script: |
-            cd mobile-tests
-            npx appium &
-            APPIUM_PID=$!
-            sleep 10
-            npm test || true
-            kill $APPIUM_PID || true
+          disable-linux-hw-accel: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: cd mobile-tests && TS_NODE_SKIP_PROJECT=true TS_NODE_TRANSPILE_ONLY=true NODE_OPTIONS='' npm test || true
         continue-on-error: true
+
+      - name: Generate HTML Mobile Report
+        if: always()
+        working-directory: ./mobile-tests
+        run: |
+          if [ -d "reports/json" ]; then
+            node generate-report.js || echo "⚠️ Failed to generate HTML report"
+          else
+            echo "⚠️ No JSON reports found - skipping HTML generation"
+          fi
 
       - name: Upload Mobile Test Report
         if: always()
@@ -271,15 +310,6 @@ jobs:
         with:
           name: mobile-test-report
           path: mobile-tests/reports
-          retention-days: 30
-          if-no-files-found: ignore
-
-      - name: Upload Screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-screenshots
-          path: mobile-tests/screenshots
           retention-days: 30
           if-no-files-found: ignore
 

@@ -152,7 +152,7 @@ test.describe('Users API Tests', () => {
 
         });
 
-        test('Deve falhar ao enviar payload malformado', async ({ request }) => {
+        test('Should fail when sending malformed payload', async ({ request }) => {
             const response = await request.put(`${API_CONFIG.endpoints.users}/1`, {
                 data: 'invalid-json'
             });
@@ -249,7 +249,7 @@ test.describe('Users API Tests', () => {
             await APIHelpers.validateHeaders(response, { 'content-type': 'text/html; charset=utf-8' });
         });
 
-        test('Deve falhar com payload inválido - erro 400', async ({ request }) => {
+        test('Should fail with invalid payload - 400 error', async ({ request }) => {
             const response = await request.post(`${API_CONFIG.endpoints.auth}`, {
                 data: 'invalid-json'
             });

@@ -5,8 +5,8 @@ const path = require('path');
 const cucumberJsonPath = path.join(__dirname, 'cucumber-reports', 'cucumber-report.json');
 
 if (!fs.existsSync(cucumberJsonPath)) {
-    console.error('❌ Arquivo cucumber-report.json não encontrado!');
-    console.log('Execute os testes primeiro: npm test');
+    console.error('❌ File cucumber-report.json not found!');
+    console.log('Run the tests first: npm test');
     process.exit(1);
 }
 
@@ -14,7 +14,7 @@ report.generate({
     jsonDir: './cucumber-reports',
     reportPath: './cucumber-reports',
     reportName: 'E2E Test Report - Sauce Demo',
-    pageTitle: 'Relatório de Testes E2E',
+    pageTitle: 'E2E Test Report',
     displayDuration: true,
     displayReportTime: true,
     theme: 'bootstrap',
@@ -34,15 +34,15 @@ report.generate({
         }
     },
     customData: {
-        title: 'Informações do Projeto',
+        title: 'Project Information',
         data: [
-            { label: 'Projeto', value: 'QA Automation Framework' },
+            { label: 'Project', value: 'QA Automation Framework' },
             { label: 'Release', value: '1.0.0' },
-            { label: 'Ambiente', value: 'Test' },
-            { label: 'Executado em', value: new Date().toLocaleString('pt-BR') }
+            { label: 'Environment', value: 'Test' },
+            { label: 'Executed at', value: new Date().toLocaleString('en-US') }
         ]
     }
 });
 
-console.log('✅ Relatório HTML gerado com sucesso!');
-console.log('📊 Acesse: cucumber-reports/index.html');
+console.log('✅ HTML report generated successfully!');
+console.log('📊 Open: cucumber-reports/index.html');

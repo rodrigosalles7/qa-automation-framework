@@ -1,10 +1,10 @@
 const MobileHelpers = require('../utils/helpers');
 
 /**
- * Page Object Model para a tela de Produtos
+ * Page Object Model for the Products screen
  */
 class ProductsPage {
-    // Seletores
+    // Selectors
     get productsTitle() {
         return $('~test-PRODUCTS');
     }
@@ -33,7 +33,7 @@ class ProductsPage {
         return $('~test-LOGOUT');
     }
 
-    // Produtos específicos
+    // Specific products
     get backpackProduct() {
         return $('~test-Item');
     }
@@ -42,104 +42,103 @@ class ProductsPage {
         return $$('~test-Item');
     }
 
-    // Ações
+    // Actions
 
     /**
-     * Verifica se a página de produtos está visível
+     * Checks if the products page is visible
      */
-    isDisplayed() {
-        MobileHelpers.waitForElement(this.productsTitle, 10000);
-        return this.productsTitle.isDisplayed();
+    async isDisplayed() {
+        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        return await this.productsTitle.isDisplayed();
     }
 
     /**
-     * Verifica o título da página
+     * Verifies the page title
      */
-    verifyPageTitle() {
-        const title = MobileHelpers.getElementText(this.productsTitle);
-        console.log(`📋 Título da página: ${title}`);
-        return title === 'PRODUCTS';
+    async verifyPageTitle() {
+        await this.productsTitle.waitForDisplayed({ timeout: 10000 });
+        // The test-PRODUCTS element uses content-desc, not text
+        const isDisplayed = await this.productsTitle.isDisplayed();
+        return isDisplayed;
     }
 
     /**
-     * Abre o menu lateral
+     * Opens the side menu
      */
-    openMenu() {
-        MobileHelpers.clickElement(this.menuButton);
-        console.log(`📱 Menu aberto`);
-        MobileHelpers.wait(1000);
+    async openMenu() {
+        await this.menuButton.waitForDisplayed({ timeout: 10000 });
+        await this.menuButton.click();
+        await browser.pause(1000);
     }
 
     /**
-     * Abre o carrinho
+     * Opens the cart
      */
-    openCart() {
-        MobileHelpers.clickElement(this.cartButton);
-        console.log(`🛒 Carrinho aberto`);
+    async openCart() {
+        await this.cartButton.waitForDisplayed({ timeout: 10000 });
+        await this.cartButton.click();
     }
 
     /**
-     * Faz logout do app
+     * Logs out of the app
      */
-    logout() {
-        this.openMenu();
-        MobileHelpers.waitForElement(this.logoutButton);
-        MobileHelpers.clickElement(this.logoutButton);
-        console.log(`👋 Logout realizado`);
+    async logout() {
+        await this.openMenu();
+        await this.logoutButton.waitForDisplayed({ timeout: 10000 });
+        await this.logoutButton.click();
+        await browser.pause(2000);
     }
 
     /**
-     * Conta quantos produtos estão visíveis
+     * Counts how many products are visible
      */
-    getProductCount() {
-        const products = this.productItems;
+    async getProductCount() {
+        const products = await this.productItems;
         return products.length;
     }
 
     /**
-     * Verifica se há produtos na página
+     * Checks if there are products on the page
      */
-    hasProducts() {
-        const count = this.getProductCount();
-        console.log(`📦 Produtos encontrados: ${count}`);
+    async hasProducts() {
+        const count = await this.getProductCount();
         return count > 0;
     }
 
     /**
-     * Seleciona um produto específico pelo índice
+     * Selects a specific product by index
      */
-    selectProductByIndex(index = 0) {
-        const products = this.productItems;
+    async selectProductByIndex(index = 0) {
+        const products = await this.productItems;
         if (products.length > index) {
-            MobileHelpers.clickElement(products[index]);
-            console.log(`🔍 Produto ${index} selecionado`);
+            await products[index].waitForDisplayed({ timeout: 10000 });
+            await products[index].click();
         } else {
-            throw new Error(`Produto com índice ${index} não encontrado`);
+            throw new Error(`Product with index ${index} not found`);
         }
     }
 
     /**
-     * Seleciona o primeiro produto
+     * Selects the first product
      */
-    selectFirstProduct() {
-        this.selectProductByIndex(0);
+    async selectFirstProduct() {
+        await this.selectProductByIndex(0);
     }
 
     /**
-     * Scroll até um produto específico
+     * Scrolls to a specific product
      */
     scrollToProduct(productName) {
         return MobileHelpers.scrollToElementAndroid(productName);
     }
 
     /**
-     * Verifica o badge do carrinho
+     * Checks the cart badge
      */
     getCartBadgeCount() {
         try {
             if (this.cartBadge.isDisplayed()) {
                 const count = this.cartBadge.getText();
-                console.log(`🛒 Itens no carrinho: ${count}`);
                 return parseInt(count);
             }
             return 0;
@@ -149,46 +148,40 @@ class ProductsPage {
     }
 
     /**
-     * Verifica se o carrinho está vazio
+     * Checks if the cart is empty
      */
     isCartEmpty() {
         return this.getCartBadgeCount() === 0;
     }
 
     /**
-     * Abre o filtro de ordenação
+     * Opens the sort filter
      */
     openFilter() {
         MobileHelpers.clickElement(this.filterButton);
-        console.log(`🔽 Filtro aberto`);
     }
 
     /**
-     * Tira screenshot da tela de produtos
+     * Takes a screenshot of the products screen
      */
     takeScreenshot(name = 'products-page') {
         return MobileHelpers.takeScreenshot(name);
     }
 
     /**
-     * Scroll para baixo na lista de produtos
+     * Scrolls down in the product list
      */
     scrollDown() {
         MobileHelpers.scrollDown();
     }
 
     /**
-     * Verifica se está na tela de produtos verificando múltiplos elementos
+     * Checks if on the products screen by verifying multiple elements
      */
     verifyProductsScreen() {
         const titleVisible = this.productsTitle.isDisplayed();
         const hasProducts = this.hasProducts();
         const menuVisible = this.menuButton.isDisplayed();
-
-        console.log(`✅ Tela de produtos verificada:
-            - Título visível: ${titleVisible}
-            - Produtos disponíveis: ${hasProducts}
-            - Menu visível: ${menuVisible}`);
 
         return titleVisible && hasProducts && menuVisible;
     }

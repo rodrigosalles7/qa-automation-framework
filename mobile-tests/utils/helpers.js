@@ -1,10 +1,10 @@
 /**
- * Funções auxiliares para testes mobile
+ * Helper functions for mobile tests
  */
 
 class MobileHelpers {
     /**
-     * Espera até que um elemento esteja visível
+     * Waits until an element is visible
      */
     static waitForElement(element, timeout = 30000) {
         element.waitForDisplayed({ timeout });
@@ -12,7 +12,7 @@ class MobileHelpers {
     }
 
     /**
-     * Espera até que um elemento esteja clicável
+     * Waits until an element is clickable
      */
     static waitForClickable(element, timeout = 30000) {
         element.waitForEnabled({ timeout });
@@ -20,7 +20,7 @@ class MobileHelpers {
     }
 
     /**
-     * Clica em um elemento com espera
+     * Clicks an element with wait
      */
     static clickElement(element) {
         this.waitForClickable(element);
@@ -28,7 +28,7 @@ class MobileHelpers {
     }
 
     /**
-     * Preenche um campo de texto
+     * Fills a text field
      */
     static fillField(element, text) {
         this.waitForElement(element);
@@ -37,7 +37,7 @@ class MobileHelpers {
     }
 
     /**
-     * Verifica se um elemento está visível
+     * Checks if an element is visible
      */
     static isElementVisible(element) {
         try {
@@ -48,7 +48,7 @@ class MobileHelpers {
     }
 
     /**
-     * Verifica se um elemento contém o texto esperado
+     * Checks if an element contains the expected text
      */
     static verifyElementText(element, expectedText) {
         this.waitForElement(element);
@@ -57,25 +57,25 @@ class MobileHelpers {
     }
 
     /**
-     * Scroll até um elemento
+     * Scrolls to an element
      */
     static scrollToElement(element) {
         element.scrollIntoView();
     }
 
     /**
-     * Tira screenshot com timestamp
+     * Takes a screenshot with timestamp
      */
     static takeScreenshot(name) {
         const timestamp = new Date().getTime();
         const filename = `${name}-${timestamp}.png`;
         browser.saveScreenshot(`./screenshots/${filename}`);
-        console.log(`📸 Screenshot salva: ${filename}`);
+        console.log(`📸 Screenshot saved: ${filename}`);
         return filename;
     }
 
     /**
-     * Scroll vertical na tela
+     * Vertical scroll on screen
      */
     static scrollDown(percentage = 0.5) {
         const { width, height } = browser.getWindowSize();
@@ -92,7 +92,7 @@ class MobileHelpers {
     }
 
     /**
-     * Scroll até encontrar um elemento (Android)
+     * Scroll to find an element (Android)
      */
     static scrollToElementAndroid(text, maxScrolls = 5) {
         for (let i = 0; i < maxScrolls; i++) {
@@ -105,11 +105,11 @@ class MobileHelpers {
                 this.scrollDown();
             }
         }
-        throw new Error(`Elemento com texto "${text}" não encontrado após ${maxScrolls} scrolls`);
+        throw new Error(`Element with text "${text}" not found after ${maxScrolls} scrolls`);
     }
 
     /**
-     * Esconde o teclado (Android)
+     * Hides the keyboard (Android)
      */
     static hideKeyboard() {
         try {
@@ -117,40 +117,40 @@ class MobileHelpers {
                 browser.hideKeyboard();
             }
         } catch (error) {
-            console.log('Teclado já está oculto ou não disponível');
+            console.log('Keyboard is already hidden or not available');
         }
     }
 
     /**
-     * Reinicia o app
+     * Restarts the app
      */
     static restartApp() {
         browser.reset();
     }
 
     /**
-     * Fecha o app
+     * Closes the app
      */
     static closeApp() {
         browser.closeApp();
     }
 
     /**
-     * Abre o app
+     * Launches the app
      */
     static launchApp() {
         browser.launchApp();
     }
 
     /**
-     * Aguarda um tempo específico
+     * Waits for a specific time
      */
     static wait(milliseconds) {
         browser.pause(milliseconds);
     }
 
     /**
-     * Verifica se um elemento existe
+     * Checks if an element exists
      */
     static elementExists(selector) {
         try {
@@ -162,7 +162,7 @@ class MobileHelpers {
     }
 
     /**
-     * Pega o texto de um elemento
+     * Gets the text of an element
      */
     static getElementText(element) {
         this.waitForElement(element);
@@ -170,7 +170,7 @@ class MobileHelpers {
     }
 
     /**
-     * Verifica atributo de um elemento
+     * Gets an element attribute
      */
     static getElementAttribute(element, attribute) {
         this.waitForElement(element);
@@ -178,7 +178,7 @@ class MobileHelpers {
     }
 
     /**
-     * Swipe horizontal (direita para esquerda)
+     * Horizontal swipe (right to left)
      */
     static swipeLeft() {
         const { width, height } = browser.getWindowSize();
@@ -195,7 +195,7 @@ class MobileHelpers {
     }
 
     /**
-     * Swipe horizontal (esquerda para direita)
+     * Horizontal swipe (left to right)
      */
     static swipeRight() {
         const { width, height } = browser.getWindowSize();

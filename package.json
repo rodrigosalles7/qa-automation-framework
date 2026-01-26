@@ -1,7 +1,7 @@
 {
   "name": "qa-automation-framework",
   "version": "1.0.0",
-  "description": "Monorepo de automação de testes com API, E2E, Performance e Mobile",
+  "description": "Test automation monorepo with API, E2E, Performance and Mobile testing",
   "main": "index.js",
   "scripts": {
     "test:api": "cd api-tests && npm test",
@@ -22,11 +22,5 @@
     "appium"
   ],
   "author": "",
-  "license": "ISC",
-  "workspaces": [
-    "api-tests",
-    "e2e-tests",
-    "performance-tests",
-    "mobile-tests"
-  ]
+  "license": "ISC"
 }

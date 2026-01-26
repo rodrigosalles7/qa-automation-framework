@@ -1,19 +1,19 @@
 /**
- * Configurações do Appium para testes mobile
+ * Appium configuration for mobile tests
  */
 
 module.exports = {
-    // Configurações do servidor Appium
+    // Appium server configuration
     server: {
         host: 'localhost',
         port: 4723,
         path: '/',
     },
 
-    // Configurações do dispositivo Android
+    // Android device configuration
     android: {
         platformName: 'Android',
-        platformVersion: '13.0', // Ajuste conforme seu emulador/dispositivo
+        platformVersion: '13.0', // Adjust according to your emulator/device
         deviceName: 'Android Emulator',
         automationName: 'UiAutomator2',
         appPackage: 'com.swaglabsmobileapp',
@@ -32,15 +32,15 @@ module.exports = {
         pageLoad: 30000,
     },
 
-    // Credenciais de teste
+    // Test credentials
     testUsers: {
         standard: {
-            username: 'bob@example.com',
-            password: '10203040',
+            username: 'standard_user',
+            password: 'secret_sauce',
         },
         locked: {
-            username: 'alice@example.com',
-            password: '10203040',
+            username: 'locked_out_user',
+            password: 'secret_sauce',
         },
         invalid: {
             username: 'invalid@example.com',
@@ -48,16 +48,16 @@ module.exports = {
         },
     },
 
-    // Dados de formulário
+    // Form test data
     testData: {
         validForm: {
-            fullName: 'João Silva',
-            addressLine1: 'Rua Teste, 123',
+            fullName: 'John Smith',
+            addressLine1: '123 Test Street',
             addressLine2: 'Apt 45',
-            city: 'Rio de Janeiro',
-            state: 'RJ',
-            zipCode: '12345-678',
-            country: 'Brazil',
+            city: 'New York',
+            state: 'NY',
+            zipCode: '12345',
+            country: 'United States',
         },
         invalidForm: {
             fullName: '',
@@ -69,14 +69,14 @@ module.exports = {
         },
     },
 
-    // Configurações de captura de tela
+    // Screenshot configuration
     screenshots: {
         enabled: true,
         path: './screenshots',
         onFailure: true,
     },
 
-    // Configurações de relatório
+    // Report configuration
     reporting: {
         outputDir: './reports',
         allure: true,

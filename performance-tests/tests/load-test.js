@@ -3,7 +3,7 @@ import { check, sleep } from 'k6';
 import { Trend, Rate, Counter } from 'k6/metrics';
 import { htmlReport } from 'https://raw.githubusercontent.com/benc-uk/k6-reporter/main/dist/bundle.js';
 
-export const apiLatency = new Trend('api_latency', true); // trend por default em ms
+export const apiLatency = new Trend('api_latency', true); // trend defaults to ms
 export const businessErrors = new Rate('business_errors');
 export const requests = new Counter('requests');
 
@@ -11,15 +11,15 @@ export const options = {
     scenarios: {
         load_test: {
             executor: 'constant-vus',
-            vus: 5,
-            duration: '10s',
+            vus: 500,
+            duration: '5m',
         },
     },
     thresholds: {
-        http_req_duration: ['p(95)<800'],       // SLA principal
-        http_req_failed: ['rate<0.01'],         // Falhas técnicas
-        business_errors: ['rate<0.01'],         // Falhas funcionais
-        checks: ['rate>0.99'],                  // Qualidade funcional
+        http_req_duration: ['p(95)<800'],       // Main SLA
+        http_req_failed: ['rate<0.01'],         // Technical failures
+        business_errors: ['rate<0.01'],         // Functional failures
+        checks: ['rate>0.99'],                  // Functional quality
     },
 };
 

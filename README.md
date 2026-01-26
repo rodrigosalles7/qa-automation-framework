@@ -1,385 +1,882 @@
-# QA Automation Framework - Monorepo
+# 🧪 QA Automation Framework - Monorepo
 
-## 📋 Descrição do Projeto
+<div align="center">
 
-Monorepo completo de automação de testes contendo:
-- **Testes de API** com Playwright + TypeScript
-- **Testes E2E** com Cucumber + Cypress + JavaScript
-- **Testes de Performance** com K6 + JavaScript
-- **Testes Mobile** com Appium + JavaScript
-- **CI/CD** com GitHub Actions
+![Node.js](https://img.shields.io/badge/Node.js-v20.x-green?logo=node.js)
+![Playwright](https://img.shields.io/badge/Playwright-1.57.0-45ba4b?logo=playwright)
+![Cypress](https://img.shields.io/badge/Cypress-15.9.0-17202C?logo=cypress)
+![K6](https://img.shields.io/badge/K6-Latest-7D64FF?logo=k6)
+![Appium](https://img.shields.io/badge/Appium-2.15.0-EE376D?logo=appium)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript)
 
-## 🏗️ Arquitetura e Estrutura de Pastas
+**A complete test automation monorepo featuring API, E2E, Performance, and Mobile testing**
+
+[Getting Started](#-getting-started) •
+[API Tests](#-api-tests) •
+[E2E Tests](#-e2e-tests) •
+[Performance Tests](#-performance-tests) •
+[Mobile Tests](#-mobile-tests) •
+[Reports](#-reports)
+
+</div>
+
+---
+
+## 📋 Table of Contents
+
+- [Overview](#-overview)
+- [Technologies & Versions](#-technologies--versions)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Quick Installation (Script)](#quick-installation-script)
+  - [Manual Installation](#manual-installation)
+- [API Tests](#-api-tests)
+- [E2E Tests](#-e2e-tests)
+- [Performance Tests](#-performance-tests)
+- [Mobile Tests](#-mobile-tests)
+- [Reports](#-reports)
+- [CI/CD Pipeline](#-cicd-pipeline)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+
+---
+
+## 🌟 Overview
+
+This monorepo contains a comprehensive test automation framework designed for modern software quality assurance. It includes:
+
+| Test Type | Framework | Language | Target Application |
+|-----------|-----------|----------|-------------------|
+| **API Tests** | Playwright | TypeScript | [FakeStore API](https://fakestoreapi.com) |
+| **E2E Tests** | Cypress + Cucumber | JavaScript | [Sauce Demo](https://www.saucedemo.com) |
+| **Performance Tests** | K6 | JavaScript | [JSONPlaceholder API](https://jsonplaceholder.typicode.com) |
+| **Mobile Tests** | Appium + WebdriverIO | JavaScript | [Sauce Labs Mobile App](https://github.com/saucelabs/sample-app-mobile) |
+
+### Key Features
+
+- ✅ **Full Test Coverage** - API, E2E, Performance, and Mobile testing
+- ✅ **HTML Reports** - Beautiful reports for all test types
+- ✅ **Page Object Model** - Clean architecture for E2E and Mobile tests
+- ✅ **BDD with Cucumber** - Human-readable test scenarios
+- ✅ **CI/CD Integration** - GitHub Actions workflows included
+- ✅ **Mock API Support** - Tests work in CI environments with blocked APIs
+- ✅ **Cross-Browser Testing** - Chrome, Firefox, Edge support
+- ✅ **Mobile Viewport Testing** - Desktop and mobile viewport configurations
+
+---
+
+## 🔧 Technologies & Versions
+
+### Core Tools
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **Node.js** | v20.x LTS | Runtime environment |
+| **npm** | v10.x | Package manager |
+
+### API Testing Stack
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **Playwright** | 1.57.0 | API testing framework |
+| **TypeScript** | 5.x | Programming language |
+| **@types/node** | 22.19.7 | Node.js type definitions |
+
+### E2E Testing Stack
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **Cypress** | 15.9.0 | E2E testing framework |
+| **@badeball/cypress-cucumber-preprocessor** | 24.0.0 | Cucumber integration |
+| **@bahmutov/cypress-esbuild-preprocessor** | 2.2.8 | Fast bundling |
+| **multiple-cucumber-html-reporter** | 3.9.3 | HTML report generation |
+
+### Performance Testing Stack
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **K6** | Latest | Load testing tool |
+| **k6-reporter** | Latest | HTML report generation |
+
+### Mobile Testing Stack
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **Appium** | 2.15.0 | Mobile automation server |
+| **appium-uiautomator2-driver** | 3.0.0 | Android automation |
+| **WebdriverIO** | 8.0.0 | Test framework |
+| **@wdio/cli** | 8.0.0 | WebdriverIO CLI |
+| **@wdio/mocha-framework** | 8.0.0 | Mocha integration |
+| **@wdio/spec-reporter** | 8.0.0 | Console reporter |
+| **@wdio/json-reporter** | 8.0.0 | JSON reporter |
+| **@wdio/junit-reporter** | 8.0.0 | JUnit reporter |
+| **Mocha** | 11.7.5 | Test runner |
+| **Chai** | 4.3.10 | Assertion library |
+
+---
+
+## 📁 Project Structure
 
 ```
 qa-automation-framework/
-├── .github/
+├── 📁 .github/
 │   └── workflows/
-│       ├── api-tests.yml
-│       ├── e2e-tests.yml
-│       ├── mobile-tests.yml
-│       ├── performance-tests.yml
-│       └── all-tests.yml
-├── api-tests/
+│       ├── qa-ci.yml              # Main CI pipeline
+│       └── deploy-reports.yml     # Reports deployment
+│
+├── 📁 api-tests/                  # API Testing Module
 │   ├── tests/
-│   │   ├── products.spec.ts
-│   │   ├── users.spec.ts
-│   │   └── carts.spec.ts
+│   │   ├── products.spec.ts       # Products API tests
+│   │   ├── users.spec.ts          # Users API tests
+│   │   ├── carts.spec.ts          # Carts API tests
+│   │   └── fixtures/
+│   │       └── mockable-request.fixture.ts
 │   ├── config/
-│   │   └── api.config.ts
+│   │   └── api.config.ts          # API configuration
+│   ├── mocks/
+│   │   └── data.ts                # Mock data for CI
 │   ├── utils/
-│   │   └── helpers.ts
-│   ├── playwright.config.ts
+│   │   └── helpers.ts             # Utility functions
+│   ├── playwright.config.ts       # Playwright configuration
 │   └── package.json
-├── e2e-tests/
+│
+├── 📁 e2e-tests/                  # E2E Testing Module
 │   ├── cypress/
 │   │   ├── e2e/
-│   │   │   ├── features/
+│   │   │   ├── features/          # Cucumber feature files
 │   │   │   │   ├── login.feature
 │   │   │   │   └── checkout.feature
-│   │   │   └── step_definitions/
+│   │   │   └── step_definitions/  # Step implementations
 │   │   │       ├── login.steps.js
 │   │   │       └── checkout.steps.js
-│   │   ├── pages/
+│   │   ├── pages/                 # Page Object Model
 │   │   │   ├── LoginPage.js
 │   │   │   ├── ProductsPage.js
 │   │   │   └── CheckoutPage.js
-│   │   ├── support/
-│   │   │   ├── commands.js
-│   │   │   └── e2e.js
-│   │   └── fixtures/
-│   │       └── users.json
-│   ├── cypress.config.js
+│   │   ├── locators/              # Element locators
+│   │   └── support/               # Support files
+│   ├── cucumber-reports/          # Generated reports
+│   ├── cypress.config.js          # Cypress configuration
+│   ├── generate-report.js         # Report generator
 │   └── package.json
-├── performance-tests/
+│
+├── 📁 performance-tests/          # Performance Testing Module
 │   ├── tests/
-│   │   └── api-load-test.js
-│   ├── config/
-│   │   └── k6.config.js
-│   └── package.json
-├── mobile-tests/
+│   │   ├── load-test.js           # K6 load test script
+│   │   └── summary.html           # HTML report
+│   └── LOAD_TEST_REPORT.md        # Test report documentation
+│
+├── 📁 mobile-tests/               # Mobile Testing Module
 │   ├── tests/
-│   │   ├── login.test.js
-│   │   └── form.test.js
-│   ├── pages/
+│   │   ├── login.test.js          # Login test cases
+│   │   └── form.test.js           # Form test cases
+│   ├── pages/                     # Page Object Model
 │   │   ├── LoginPage.js
-│   │   └── FormPage.js
+│   │   ├── ProductsPage.js
+│   │   └── CheckoutPage.js
 │   ├── config/
-│   │   └── appium.config.js
-│   ├── utils/
-│   │   └── helpers.js
+│   │   └── appium.config.js       # Appium configuration
+│   ├── apps/                      # Mobile app files (.apk)
+│   ├── reports/                   # Test reports
+│   ├── screenshots/               # Test screenshots
+│   ├── wdio.conf.js               # WebdriverIO configuration
 │   └── package.json
-├── .gitignore
-├── package.json
-└── README.md
+│
+├── 📄 package.json                # Root package.json
+├── 📄 README.md                   # This file
+└── 📄 .gitignore
 ```
 
-## 🔧 Versões Utilizadas
+---
 
-### Ferramentas Principais
-- **Node.js**: v20.x LTS
-- **npm**: v10.x
+## 🚀 Getting Started
 
-### Dependências por Módulo
+### Prerequisites
 
-#### API Tests
-- **Playwright**: Latest stable (instalado via `npm init playwright@latest`)
-- **TypeScript**: Latest stable
+Before you begin, ensure you have the following installed:
 
-#### E2E Tests
-- **Cypress**: Latest stable (instalado via `npm install cypress --save-dev`)
-- **Cucumber**: @badeball/cypress-cucumber-preprocessor
-- **Cucumber HTML Reporter**: Latest stable
+| Requirement | Version | Required For |
+|-------------|---------|--------------|
+| **Node.js** | v20.x LTS | All tests |
+| **npm** | v10.x | All tests |
+| **Git** | Latest | Repository |
+| **K6** | Latest | Performance tests |
+| **Java JDK** | 11+ | Mobile tests |
+| **Android Studio** | Latest | Mobile tests |
 
-#### Performance Tests
-- **K6**: Latest stable (instalado via script)
+---
 
-#### Mobile Tests
-- **Appium**: Latest stable v2.x
-- **WebdriverIO**: Latest stable
+### Quick Installation (Script)
 
-## 📦 Instalação
+For a quick setup, you can use the automated installation script:
 
-### Pré-requisitos
-
-1. **Node.js e npm**
-   ```bash
-   # Verifique se já possui instalado
-   node --version
-   npm --version
-   
-   # Se não tiver, baixe em: https://nodejs.org/
-   ```
-
-2. **Git**
-   ```bash
-   git --version
-   ```
-
-3. **Java JDK** (para testes mobile - Android)
-   ```bash
-   # Baixe em: https://www.oracle.com/java/technologies/downloads/
-   java -version
-   ```
-
-4. **Android Studio** (para testes mobile)
-   - Baixe em: https://developer.android.com/studio
-   - Configure ANDROID_HOME nas variáveis de ambiente
-
-### Instalação do Projeto
-
-1. **Clone o repositório**
-   ```bash
-   git clone <seu-repositorio>
-   cd qa-automation-framework
-   ```
-
-2. **Instale as dependências do projeto raiz**
-   ```bash
-   npm install
-   ```
-
-3. **Instale as dependências dos módulos de API**
-   ```bash
-   cd api-tests
-   npm init playwright@latest
-   # Aceite as configurações padrão
-   # Selecione TypeScript
-   # Instale browsers
-   
-   npm install --save-dev @typescript-eslint/eslint-plugin @typescript-eslint/parser
-   cd ..
-   ```
-
-4. **Instale as dependências dos módulos E2E**
-   ```bash
-   cd e2e-tests
-   npm install cypress --save-dev
-   npm install --save-dev @badeball/cypress-cucumber-preprocessor
-   npm install --save-dev @bahmutov/cypress-esbuild-preprocessor
-   npm install --save-dev multiple-cucumber-html-reporter
-   cd ..
-   ```
-
-5. **Instale K6 para testes de performance**
-   
-   **Windows:**
-   ```bash
-   # Usando Chocolatey
-   choco install k6
-   
-   # Ou baixe em: https://k6.io/docs/get-started/installation/
-   ```
-   
-   **macOS:**
-   ```bash
-   brew install k6
-   ```
-   
-   **Linux:**
-   ```bash
-   sudo gpg -k
-   sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-   echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-   sudo apt-get update
-   sudo apt-get install k6
-   ```
-
-6. **Instale Appium e dependências mobile**
-   ```bash
-   cd mobile-tests
-   npm install --save-dev appium
-   npm install --save-dev @wdio/cli
-   npm install --save-dev webdriverio
-   npm install --save-dev @wdio/local-runner
-   npm install --save-dev @wdio/mocha-framework
-   npm install --save-dev @wdio/spec-reporter
-   
-   # Instale drivers do Appium
-   npx appium driver install uiautomator2
-   cd ..
-   ```
-
-7. **Baixe o APK de teste (Sauce Labs Demo App)**
-   ```bash
-   # Crie a pasta para APKs
-   mkdir -p mobile-tests/apps
-   
-   # Baixe o APK
-   # https://github.com/saucelabs/sample-app-mobile/releases
-   # Salve em mobile-tests/apps/SauceLabs.apk
-   ```
-
-## 🚀 Como Executar os Testes
-
-### Testes de API (Playwright + TypeScript)
+#### Linux / macOS
 
 ```bash
-# Entre na pasta de testes de API
+# Clone the repository
+git clone <your-repository-url>
+cd qa-automation-framework
+
+# Make the script executable and run it
+chmod +x setup.sh
+./setup.sh
+```
+
+#### Windows (PowerShell)
+
+```powershell
+# Clone the repository
+git clone <your-repository-url>
+cd qa-automation-framework
+
+# Run the setup script
+.\setup.ps1
+```
+
+> **Note:** See [Installation Scripts](#installation-scripts) section below for script contents.
+
+---
+
+### Manual Installation
+
+#### Step 1: Install Node.js
+
+<details>
+<summary><b>🐧 Linux (Ubuntu/Debian)</b></summary>
+
+```bash
+# Update package list
+sudo apt update
+
+# Install Node.js v20.x
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Verify installation
+node --version
+npm --version
+```
+
+</details>
+
+<details>
+<summary><b>🍎 macOS</b></summary>
+
+```bash
+# Using Homebrew
+brew install node@20
+
+# Or download from https://nodejs.org/
+
+# Verify installation
+node --version
+npm --version
+```
+
+</details>
+
+<details>
+<summary><b>🪟 Windows</b></summary>
+
+1. Download Node.js v20.x from [https://nodejs.org/](https://nodejs.org/)
+2. Run the installer
+3. Open PowerShell and verify:
+
+```powershell
+node --version
+npm --version
+```
+
+</details>
+
+---
+
+#### Step 2: Clone and Install Dependencies
+
+```bash
+# Clone the repository
+git clone <your-repository-url>
+cd qa-automation-framework
+
+# Install all dependencies (root + all modules)
+npm run install:all
+
+# Or install manually for each module:
+npm install
+cd api-tests && npm install && cd ..
+cd e2e-tests && npm install && cd ..
+cd performance-tests && npm install && cd ..
+cd mobile-tests && npm install && cd ..
+```
+
+---
+
+#### Step 3: Install Playwright Browsers (API Tests)
+
+```bash
+cd api-tests
+npx playwright install
+cd ..
+```
+
+---
+
+#### Step 4: Install K6 (Performance Tests)
+
+<details>
+<summary><b>🐧 Linux (Ubuntu/Debian)</b></summary>
+
+```bash
+# Add K6 repository
+sudo gpg -k
+sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg \
+    --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | \
+    sudo tee /etc/apt/sources.list.d/k6.list
+
+# Install K6
+sudo apt update
+sudo apt install k6
+
+# Verify installation
+k6 version
+```
+
+</details>
+
+<details>
+<summary><b>🍎 macOS</b></summary>
+
+```bash
+# Using Homebrew
+brew install k6
+
+# Verify installation
+k6 version
+```
+
+</details>
+
+<details>
+<summary><b>🪟 Windows</b></summary>
+
+```powershell
+# Using Chocolatey
+choco install k6
+
+# Or using winget
+winget install k6 --source winget
+
+# Verify installation
+k6 version
+```
+
+</details>
+
+---
+
+#### Step 5: Setup for Mobile Tests (Optional)
+
+<details>
+<summary><b>🐧 Linux</b></summary>
+
+```bash
+# Install Java JDK
+sudo apt install openjdk-11-jdk
+
+# Set JAVA_HOME
+echo 'export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64' >> ~/.bashrc
+echo 'export PATH=$PATH:$JAVA_HOME/bin' >> ~/.bashrc
+source ~/.bashrc
+
+# Install Android Studio
+# Download from: https://developer.android.com/studio
+# Or use snap:
+sudo snap install android-studio --classic
+
+# After installing Android Studio, set ANDROID_HOME
+echo 'export ANDROID_HOME=$HOME/Android/Sdk' >> ~/.bashrc
+echo 'export PATH=$PATH:$ANDROID_HOME/emulator' >> ~/.bashrc
+echo 'export PATH=$PATH:$ANDROID_HOME/platform-tools' >> ~/.bashrc
+source ~/.bashrc
+
+# Download Sauce Labs Demo App
+mkdir -p mobile-tests/apps
+# Download from: https://github.com/saucelabs/sample-app-mobile/releases
+# Save as: mobile-tests/apps/SauceLabs.apk
+```
+
+</details>
+
+<details>
+<summary><b>🍎 macOS</b></summary>
+
+```bash
+# Install Java JDK
+brew install openjdk@11
+
+# Set JAVA_HOME
+echo 'export JAVA_HOME=$(/usr/libexec/java_home)' >> ~/.zshrc
+source ~/.zshrc
+
+# Install Android Studio
+brew install --cask android-studio
+
+# After installing Android Studio, set ANDROID_HOME
+echo 'export ANDROID_HOME=$HOME/Library/Android/sdk' >> ~/.zshrc
+echo 'export PATH=$PATH:$ANDROID_HOME/emulator' >> ~/.zshrc
+echo 'export PATH=$PATH:$ANDROID_HOME/platform-tools' >> ~/.zshrc
+source ~/.zshrc
+
+# Download Sauce Labs Demo App
+mkdir -p mobile-tests/apps
+# Download from: https://github.com/saucelabs/sample-app-mobile/releases
+# Save as: mobile-tests/apps/SauceLabs.apk
+```
+
+</details>
+
+<details>
+<summary><b>🪟 Windows</b></summary>
+
+1. Install Java JDK 11+ from [Oracle](https://www.oracle.com/java/technologies/downloads/)
+2. Install Android Studio from [developer.android.com](https://developer.android.com/studio)
+3. Set environment variables:
+
+```powershell
+# Add to System Environment Variables:
+# JAVA_HOME = C:\Program Files\Java\jdk-11
+# ANDROID_HOME = C:\Users\<username>\AppData\Local\Android\Sdk
+# Add to PATH: %ANDROID_HOME%\emulator; %ANDROID_HOME%\platform-tools
+```
+
+4. Download Sauce Labs Demo App from [GitHub Releases](https://github.com/saucelabs/sample-app-mobile/releases)
+5. Save as `mobile-tests/apps/SauceLabs.apk`
+
+</details>
+
+---
+
+#### Step 6: Create and Start Android Emulator
+
+After installing Android Studio, you need to create and start an Android emulator before running mobile tests.
+
+<details>
+<summary><b>📱 Creating an Android Emulator (All Platforms)</b></summary>
+
+1. **Open Android Studio**
+2. **Open Virtual Device Manager:**
+   - Click on **More Actions** (or **Tools** menu) → **Virtual Device Manager**
+   - Or click the **Device Manager** icon in the toolbar
+
+3. **Create a New Virtual Device:**
+   - Click **Create Device** (or the **+** button)
+   - Select a device definition (recommended: **Pixel 6** or **Pixel 7**)
+   - Click **Next**
+
+4. **Select a System Image:**
+   - Choose a system image (recommended: **API 30** or higher with **Google APIs**)
+   - If the image isn't downloaded, click **Download** next to it
+   - Wait for the download to complete
+   - Click **Next**
+
+5. **Configure the Emulator:**
+   - Give your AVD a name (e.g., `Pixel_6_API_30`)
+   - Adjust settings if needed (default is usually fine)
+   - Click **Finish**
+
+</details>
+
+<details>
+<summary><b>🚀 Starting the Android Emulator</b></summary>
+
+**Option 1: Using Android Studio (GUI)**
+
+1. Open Android Studio
+2. Open **Virtual Device Manager** (Tools → Device Manager)
+3. Click the **Play** ▶️ button next to your emulator
+4. Wait for the emulator to fully boot (you'll see the Android home screen)
+
+**Option 2: Using Command Line**
+
+```bash
+# List all available emulators
+emulator -list-avds
+
+# Start a specific emulator (replace with your AVD name)
+emulator -avd Pixel_6_API_30
+
+# Start emulator in background (Linux/macOS)
+emulator -avd Pixel_6_API_30 &
+
+# Start with specific options
+emulator -avd Pixel_6_API_30 -no-snapshot-load  # Start fresh
+emulator -avd Pixel_6_API_30 -no-audio          # Disable audio
+```
+
+**Windows (PowerShell)**
+
+```powershell
+# List all available emulators
+emulator -list-avds
+
+# Start a specific emulator
+Start-Process emulator -ArgumentList "-avd Pixel_6_API_30"
+```
+
+</details>
+
+<details>
+<summary><b>✅ Verify Emulator is Running</b></summary>
+
+Before running mobile tests, verify that the emulator is detected:
+
+```bash
+# Check connected devices/emulators
+adb devices
+
+# Expected output (emulator running):
+# List of devices attached
+# emulator-5554   device
+
+# If you see "unauthorized" or "offline", restart the emulator
+```
+
+**Common Issues:**
+
+| Issue | Solution |
+|-------|----------|
+| `emulator: command not found` | Add `$ANDROID_HOME/emulator` to PATH |
+| `adb: command not found` | Add `$ANDROID_HOME/platform-tools` to PATH |
+| Emulator stuck on boot | Try `emulator -avd <name> -wipe-data` |
+| Device shows "offline" | Restart ADB: `adb kill-server && adb start-server` |
+
+</details>
+
+<details>
+<summary><b>🎯 Quick Start: Running Mobile Tests</b></summary>
+
+Once your emulator is running, follow these steps:
+
+```bash
+# Terminal 1: Start Appium Server
+cd mobile-tests
+npm run appium
+
+# Terminal 2: Run the tests (wait for Appium to start)
+cd mobile-tests
+npm test
+```
+
+**Complete Workflow Example:**
+
+```bash
+# 1. Start emulator (in background)
+emulator -avd Pixel_6_API_30 &
+
+# 2. Wait for emulator to boot (check with adb)
+adb wait-for-device
+
+# 3. Verify device is ready
+adb devices
+
+# 4. Navigate to mobile-tests folder
+cd mobile-tests
+
+# 5. Start Appium in one terminal
+npm run appium
+
+# 6. In another terminal, run tests
+npm test
+```
+
+</details>
+
+---
+
+## 🔌 API Tests
+
+### About
+
+The API tests use **Playwright** with **TypeScript** to test the [FakeStore API](https://fakestoreapi.com), a free fake REST API for testing and prototyping.
+
+### Important Note: Mock API for CI/CD
+
+> ⚠️ **Why Mock?** The FakeStore API works perfectly for local testing, but blocks requests from GitHub Actions IP ranges. To ensure tests pass in CI/CD pipelines, we implemented a **mock layer** that simulates the API responses. This allows:
+> - ✅ Tests to run locally against the real API
+> - ✅ Tests to run in CI with mocked responses
+> - ✅ Same test logic for both environments
+
+The mocking is controlled by environment variables:
+- `CI=true` - Automatically set by GitHub Actions, enables mocking
+- `MOCK_API=true` - Manual override to enable mocking locally
+
+### Available Commands
+
+```bash
 cd api-tests
 
-# Execute todos os testes
+# Run all tests (uses real API locally, mock in CI)
 npm test
 
-# Execute testes específicos
-npx playwright test tests/products.spec.ts
+# Run with mocked API
+npm run test:mock
 
-# Execute em modo headless
-npx playwright test --headed
+# Run with real API only
+npm run test:real
 
-# Execute com UI mode
-npx playwright test --ui
+# Run specific test suites
+npm run test:products    # Products API tests
+npm run test:users       # Users API tests
+npm run test:carts       # Carts API tests
+
+# Debug mode
+npm run test:debug
+
+# UI mode (interactive)
+npm run test:ui
+
+# Headed mode (see browser)
+npm run test:headed
 ```
 
-### Testes E2E (Cucumber + Cypress)
+### Test Coverage
+
+| Endpoint | Test Cases |
+|----------|------------|
+| `GET /products` | List all, pagination, sorting |
+| `GET /products/:id` | Get single product, invalid ID |
+| `GET /products/categories` | List categories |
+| `GET /products/category/:name` | Filter by category |
+| `POST /products` | Create product |
+| `PUT /products/:id` | Update product |
+| `DELETE /products/:id` | Delete product |
+| `GET /users` | List all users |
+| `GET /carts` | List all carts |
+
+### View Report
 
 ```bash
-# Entre na pasta de testes E2E
+cd api-tests
+npx playwright show-report
+```
+
+---
+
+## 🌐 E2E Tests
+
+### About
+
+The E2E tests use **Cypress** with **Cucumber (BDD)** to test [Sauce Demo](https://www.saucedemo.com), a sample e-commerce application.
+
+### Features Tested
+
+- **Login Feature** - Valid/invalid login scenarios
+- **Checkout Feature** - Complete purchase flow
+
+### Available Commands
+
+```bash
 cd e2e-tests
 
-# Abra o Cypress UI
+# Open Cypress UI
 npm run cypress:open
 
-# Execute todos os testes em headless
+# Run all tests (headless)
 npm test
 
-# Execute feature específica
-npx cypress run --spec "cypress/e2e/features/login.feature"
+# Run specific browsers
+npm run test:chrome
+npm run test:firefox
+npm run test:edge
 
-# Gere relatório HTML
+# Run specific features
+npm run test:login
+npm run test:checkout
+
+# Run by tags
+npm run test:smoke         # @Smoke tests
+npm run test:regression    # @Regression tests
+npm run test:positive      # @positive tests
+npm run test:negative      # @negative tests
+
+# Mobile viewport tests (375x812)
+npm run test:smoke:mobile
+npm run test:regression:mobile
+
+# Generate HTML report
 npm run test:report
 ```
 
-### Testes de Performance (K6)
+### Viewport Configurations
 
-```bash
-# Entre na pasta de testes de performance
-cd performance-tests
+| Mode | Width | Height | Description |
+|------|-------|--------|-------------|
+| Desktop | 1920 | 1080 | Full HD desktop |
+| Mobile | 375 | 812 | iPhone X viewport |
 
-# Execute teste de carga
-npm test
+### View Report
 
-# Execute com configurações customizadas
-k6 run --vus 500 --duration 5m tests/api-load-test.js
-
-# Execute e gere relatório HTML
-npm run test:report
-```
-
-### Testes Mobile (Appium)
-
-**Pré-requisitos:**
-1. Tenha um emulador Android rodando ou dispositivo conectado
-2. Verifique se o Appium está funcionando: `npx appium`
-
-```bash
-# Inicie o Appium Server em um terminal
-cd mobile-tests
-npx appium
-
-# Em outro terminal, execute os testes
-cd mobile-tests
-npm test
-
-# Execute teste específico
-npx mocha tests/login.test.js
-
-# Verifique dispositivos conectados
-adb devices
-```
-
-## 🔄 CI/CD - GitHub Actions
-
-### Configuração no GitHub
-
-1. **Adicione Secrets no GitHub** (se necessário)
-   - Vá em: Settings → Secrets and variables → Actions
-   - Adicione variáveis necessárias (se houver)
-
-2. **Workflows Disponíveis**
-
-   Os workflows estão em `.github/workflows/`:
-   
-   - `api-tests.yml` - Executa testes de API
-   - `e2e-tests.yml` - Executa testes E2E
-   - `mobile-tests.yml` - Executa testes Mobile
-   - `performance-tests.yml` - Executa testes de Performance
-   - `all-tests.yml` - Executa todos os testes
-
-### Execução Manual no GitHub Actions
-
-1. Vá até a aba **Actions** no seu repositório
-2. Selecione o workflow que deseja executar
-3. Clique em **Run workflow**
-4. Selecione a branch e clique em **Run workflow**
-
-### Execução Automática
-
-Os testes serão executados automaticamente:
-- **Após cada push** para as branches `main` ou `develop`
-- **Após cada Pull Request**
-
-### Visualizar Relatórios no GitHub Actions
-
-1. Acesse a aba **Actions**
-2. Clique na execução desejada
-3. Na seção **Artifacts**, baixe os relatórios gerados:
-   - `e2e-test-report` (Cucumber HTML Report)
-   - `performance-test-report` (K6 HTML Report)
-   - `mobile-test-report` (logs e evidências)
-
-## 📊 Relatórios
-
-### E2E Tests - Cucumber HTML Report
 ```bash
 cd e2e-tests
 npm run test:report
-# O relatório estará em: cucumber-reports/index.html
+# Open: cucumber-reports/index.html
 ```
 
-### Performance Tests - K6 HTML Report
+---
+
+## ⚡ Performance Tests
+
+### About
+
+The performance tests use **K6** to load test the [JSONPlaceholder API](https://jsonplaceholder.typicode.com), a free fake API for testing.
+
+### Test Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Virtual Users (VUs) | 5 |
+| Duration | 10 seconds |
+| Target Endpoint | `GET /posts` |
+
+### Thresholds
+
+| Metric | Threshold | Description |
+|--------|-----------|-------------|
+| `http_req_duration` | p95 < 800ms | 95% of requests under 800ms |
+| `http_req_failed` | < 1% | Less than 1% failures |
+| `checks` | > 99% | Functional check pass rate |
+
+### Available Commands
+
 ```bash
 cd performance-tests
-npm run test:report
-# O relatório estará em: reports/summary.html
+
+# Run load test
+npm test
+
+# Run with custom configuration
+k6 run --vus 100 --duration 1m tests/load-test.js
+
+# Run with HTML report generation
+k6 run tests/load-test.js
+# Report auto-generated: summary.html
 ```
 
-## 🔧 Configurações Personalizadas
+### View Report
 
-### Alterar API Base URL (API Tests)
-Edite: `api-tests/config/api.config.ts`
+After running tests, open `performance-tests/tests/summary.html` in your browser.
 
-### Alterar Site E2E
-Edite: `e2e-tests/cypress.config.js`
+---
 
-### Alterar Configurações de Carga (K6)
-Edite: `performance-tests/config/k6.config.js`
+## 📱 Mobile Tests
 
-### Alterar Configurações Mobile
-Edite: `mobile-tests/config/appium.config.js`
+### About
 
-## 🐛 Troubleshooting
+The mobile tests use **Appium** with **WebdriverIO** to test the [Sauce Labs Demo App](https://github.com/saucelabs/sample-app-mobile), a sample mobile application for Android.
 
-### Problema: Playwright não encontra browsers
+### Prerequisites
+
+1. **Android Emulator** running or real device connected
+2. **Sauce Labs APK** in `mobile-tests/apps/` folder
+3. **Appium Server** running
+
+### Available Commands
+
+```bash
+cd mobile-tests
+
+# Start Appium Server (in a separate terminal)
+npm run appium
+
+# Run all tests
+npm test
+
+# Run specific tests
+npm run test:login
+npm run test:form
+
+# Generate HTML report
+npm run report
+
+# Check Appium setup
+npm run appium:doctor
+```
+
+### Test Coverage
+
+| Feature | Test Cases |
+|---------|------------|
+| Login | Valid login, invalid credentials, empty fields |
+| Form | Field validation, form submission |
+
+### View Report
+
+```bash
+cd mobile-tests
+npm run report
+# Open: reports/html/wdio-report.html
+```
+
+---
+
+## 📊 Reports
+
+All test modules generate comprehensive HTML reports:
+
+| Module | Report Location | Command |
+|--------|-----------------|---------|
+| API Tests | `api-tests/playwright-report/index.html` | `npx playwright show-report` |
+| E2E Tests | `e2e-tests/cucumber-reports/index.html` | `npm run test:report` |
+| Performance Tests | `performance-tests/tests/summary.html` | Auto-generated |
+| Mobile Tests | `mobile-tests/reports/html/wdio-report.html` | `npm run report` |
+
+---
+
+## 🔄 CI/CD Pipeline
+
+### GitHub Actions Workflows
+
+The project includes CI/CD pipelines that run automatically:
+
+| Workflow | Trigger | Description |
+|----------|---------|-------------|
+| `qa-ci.yml` | Push/PR to main | Runs all test suites |
+| `deploy-reports.yml` | After tests | Deploys reports to GitHub Pages |
+
+### Running Tests in CI
+
+```yaml
+# Tests run automatically on:
+- Push to main/develop branches
+- Pull requests to main/develop branches
+```
+
+### Viewing CI Reports
+
+1. Go to **Actions** tab in your GitHub repository
+2. Click on the workflow run
+3. Download artifacts or view deployed reports
+
+---
+
+## 🛠️ Troubleshooting
+
+<details>
+<summary><b>Playwright browsers not found</b></summary>
+
 ```bash
 cd api-tests
 npx playwright install
 ```
 
-### Problema: Appium não conecta ao dispositivo
-```bash
-# Verifique se o dispositivo está conectado
-adb devices
+</details>
 
-# Reinicie o ADB
-adb kill-server
-adb start-server
-```
+<details>
+<summary><b>Cypress not opening</b></summary>
 
-### Problema: K6 não instalado
-Verifique a instalação seguindo as instruções específicas do seu SO na seção de instalação.
-
-### Problema: Cypress não abre
 ```bash
 cd e2e-tests
 npx cypress verify
@@ -387,33 +884,185 @@ npx cypress cache clear
 npm install cypress --save-dev
 ```
 
-## 📝 Boas Práticas Implementadas
+</details>
 
-- ✅ Page Object Model (POM) para E2E e Mobile
-- ✅ Separação de responsabilidades
-- ✅ Testes positivos e negativos
-- ✅ Tratamento de erros
-- ✅ Configurações externalizadas
-- ✅ Relatórios detalhados
-- ✅ CI/CD integrado
-- ✅ Code review via Pull Requests
+<details>
+<summary><b>K6 command not found</b></summary>
 
-## 🤝 Contribuindo
+Reinstall K6 following the instructions for your OS in [Step 4](#step-4-install-k6-performance-tests).
 
-1. Faça fork do projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
+</details>
 
-## 📄 Licença
+<details>
+<summary><b>Appium not connecting to device</b></summary>
 
-Este projeto foi desenvolvido para fins de avaliação técnica.
+```bash
+# Check connected devices
+adb devices
 
-## 👤 Autor
+# Restart ADB
+adb kill-server
+adb start-server
 
-Desenvolvido como parte do processo seletivo para QA Senior.
+# Verify Appium
+cd mobile-tests
+npm run appium:doctor
+```
+
+</details>
+
+<details>
+<summary><b>Mobile app not found</b></summary>
+
+1. Download the APK from [Sauce Labs Releases](https://github.com/saucelabs/sample-app-mobile/releases)
+2. Save it as `mobile-tests/apps/SauceLabs.apk`
+3. Update the path in `mobile-tests/wdio.conf.js` if needed
+
+</details>
 
 ---
 
-**Nota:** Este é um projeto de demonstração que segue as melhores práticas da indústria e está preparado para ambientes de produção.
+## 📜 Installation Scripts
+
+### Linux/macOS Setup Script (setup.sh)
+
+Create a file called `setup.sh` in the root directory:
+
+```bash
+#!/bin/bash
+
+echo "🚀 QA Automation Framework - Setup Script"
+echo "=========================================="
+
+# Colors
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Check Node.js
+echo -e "\n${YELLOW}Checking Node.js...${NC}"
+if command -v node &> /dev/null; then
+    echo -e "${GREEN}✓ Node.js $(node --version) installed${NC}"
+else
+    echo "Node.js not found. Please install Node.js v20.x first."
+    echo "Visit: https://nodejs.org/"
+    exit 1
+fi
+
+# Install dependencies
+echo -e "\n${YELLOW}Installing dependencies...${NC}"
+npm run install:all
+
+# Install Playwright browsers
+echo -e "\n${YELLOW}Installing Playwright browsers...${NC}"
+cd api-tests && npx playwright install && cd ..
+
+# Check K6
+echo -e "\n${YELLOW}Checking K6...${NC}"
+if command -v k6 &> /dev/null; then
+    echo -e "${GREEN}✓ K6 $(k6 version) installed${NC}"
+else
+    echo -e "${YELLOW}K6 not found. Install it manually for performance tests.${NC}"
+fi
+
+echo -e "\n${GREEN}=========================================="
+echo "✓ Setup complete!"
+echo "=========================================="
+echo -e "${NC}"
+echo "Quick start commands:"
+echo "  npm run test:api         - Run API tests"
+echo "  npm run test:e2e         - Run E2E tests"
+echo "  npm run test:performance - Run Performance tests"
+echo "  npm run test:mobile      - Run Mobile tests (requires emulator)"
+```
+
+### Windows Setup Script (setup.ps1)
+
+Create a file called `setup.ps1` in the root directory:
+
+```powershell
+Write-Host "🚀 QA Automation Framework - Setup Script" -ForegroundColor Cyan
+Write-Host "==========================================" -ForegroundColor Cyan
+
+# Check Node.js
+Write-Host "`nChecking Node.js..." -ForegroundColor Yellow
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    Write-Host "✓ Node.js $(node --version) installed" -ForegroundColor Green
+} else {
+    Write-Host "Node.js not found. Please install Node.js v20.x first." -ForegroundColor Red
+    Write-Host "Visit: https://nodejs.org/"
+    exit 1
+}
+
+# Install dependencies
+Write-Host "`nInstalling dependencies..." -ForegroundColor Yellow
+npm run install:all
+
+# Install Playwright browsers
+Write-Host "`nInstalling Playwright browsers..." -ForegroundColor Yellow
+Set-Location api-tests
+npx playwright install
+Set-Location ..
+
+# Check K6
+Write-Host "`nChecking K6..." -ForegroundColor Yellow
+if (Get-Command k6 -ErrorAction SilentlyContinue) {
+    Write-Host "✓ K6 installed" -ForegroundColor Green
+} else {
+    Write-Host "K6 not found. Install it manually for performance tests." -ForegroundColor Yellow
+}
+
+Write-Host "`n==========================================" -ForegroundColor Green
+Write-Host "✓ Setup complete!" -ForegroundColor Green
+Write-Host "==========================================" -ForegroundColor Green
+Write-Host "`nQuick start commands:"
+Write-Host "  npm run test:api         - Run API tests"
+Write-Host "  npm run test:e2e         - Run E2E tests"
+Write-Host "  npm run test:performance - Run Performance tests"
+Write-Host "  npm run test:mobile      - Run Mobile tests (requires emulator)"
+```
+
+---
+
+## 📝 Best Practices Implemented
+
+- ✅ **Page Object Model (POM)** - For E2E and Mobile tests
+- ✅ **Separation of Concerns** - Config, tests, and utilities separated
+- ✅ **Positive and Negative Testing** - Comprehensive test coverage
+- ✅ **Error Handling** - Proper error management in all tests
+- ✅ **Externalized Configuration** - Easy to customize settings
+- ✅ **Detailed Reports** - HTML reports for all test types
+- ✅ **CI/CD Integration** - GitHub Actions workflows
+- ✅ **Mock API Layer** - Enables testing in restricted environments
+- ✅ **Cross-Browser Support** - Chrome, Firefox, Edge testing
+- ✅ **Responsive Testing** - Desktop and mobile viewports
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the ISC License.
+
+---
+
+## 👤 Author
+
+Developed as part of a QA Senior technical assessment, demonstrating industry best practices and production-ready test automation architecture.
+
+---
+
+<div align="center">
+
+**Made with ❤️ for Quality Assurance**
+
+</div>
