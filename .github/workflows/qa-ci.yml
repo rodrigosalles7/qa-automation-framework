@@ -1,0 +1,222 @@
+name: QA Smart CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+  workflow_dispatch:
+    inputs:
+      test_scope:
+        description: "Select which test suite(s) to run"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - api
+          - e2e
+          - performance
+          - mobile
+          - api+performance
+          - all
+
+jobs:
+
+  detect-tests:
+    name: Detect Test Scope
+    runs-on: ubuntu-latest
+    outputs:
+      run_api: ${{ steps.set.outputs.run_api }}
+      run_e2e: ${{ steps.set.outputs.run_e2e }}
+      run_perf: ${{ steps.set.outputs.run_perf }}
+      run_mobile: ${{ steps.set.outputs.run_mobile }}
+      run_all: ${{ steps.set.outputs.run_all }}
+    steps:
+      - name: Resolve execution mode
+        id: set
+        run: |
+          EVENT="${{ github.event_name }}"
+
+          RUN_API=false
+          RUN_E2E=false
+          RUN_PERF=false
+          RUN_MOBILE=false
+          RUN_ALL=false
+
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            SCOPE="${{ github.event.inputs.test_scope }}"
+            echo "Manual execution: $SCOPE"
+
+            case "$SCOPE" in
+              api) RUN_API=true ;;
+              e2e) RUN_E2E=true ;;
+              performance) RUN_PERF=true ;;
+              mobile) RUN_MOBILE=true ;;
+              api+performance) RUN_API=true; RUN_PERF=true ;;
+              all) RUN_ALL=true ;;
+            esac
+
+          else
+            TITLE="${{ github.event.pull_request.title || 'push' }}"
+            TITLE=$(echo "$TITLE" | tr '[:upper:]' '[:lower:]')
+
+            echo "PR Title: $TITLE"
+
+            [[ "$TITLE" == *"api"* ]] && RUN_API=true
+            [[ "$TITLE" == *"e2e"* ]] && RUN_E2E=true
+            [[ "$TITLE" == *"perf"* || "$TITLE" == *"performance"* ]] && RUN_PERF=true
+            [[ "$TITLE" == *"mobile"* ]] && RUN_MOBILE=true
+            [[ "$TITLE" == *"all"* ]] && RUN_ALL=true
+
+            if [[ "$RUN_API" == false && "$RUN_E2E" == false && "$RUN_PERF" == false && "$RUN_MOBILE" == false ]]; then
+              RUN_ALL=true
+            fi
+          fi
+
+          echo "run_api=$RUN_API" >> $GITHUB_OUTPUT
+          echo "run_e2e=$RUN_E2E" >> $GITHUB_OUTPUT
+          echo "run_perf=$RUN_PERF" >> $GITHUB_OUTPUT
+          echo "run_mobile=$RUN_MOBILE" >> $GITHUB_OUTPUT
+          echo "run_all=$RUN_ALL" >> $GITHUB_OUTPUT
+
+  api-tests:
+    name: API Tests (Playwright + Allure)
+    needs: detect-tests
+    if: needs.detect-tests.outputs.run_api == 'true' || needs.detect-tests.outputs.run_all == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run API Tests
+        run: npm run test:api
+
+      - name: Generate Allure Report
+        if: always()
+        run: npx allure generate ./allure-results --clean -o ./allure-report
+
+      - name: Upload API Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-allure-report
+          path: allure-report
+
+  e2e-tests:
+    name: E2E Tests (Cypress + Cucumber)
+    needs: detect-tests
+    if: needs.detect-tests.outputs.run_e2e == 'true' || needs.detect-tests.outputs.run_all == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Cypress E2E Tests
+        run: npm run test:e2e
+
+      - name: Generate Cucumber HTML Report
+        if: always()
+        run: npm run report:e2e
+
+      - name: Upload E2E Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-html-report
+          path: cypress/reports/html
+
+  performance-tests:
+    name: Performance Tests (k6)
+    needs: detect-tests
+    if: needs.detect-tests.outputs.run_perf == 'true' || needs.detect-tests.outputs.run_all == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run Performance Tests
+        run: |
+          k6 run performance/load-test.js
+
+      - name: Upload Performance Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-html-report
+          path: summary.html
+
+  mobile-tests:
+    name: Mobile Tests (Appium)
+    needs: detect-tests
+    if: needs.detect-tests.outputs.run_mobile == 'true' || needs.detect-tests.outputs.run_all == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Start Emulator
+        run: |
+          sdkmanager "system-images;android-33;google_apis;x86_64"
+          avdmanager create avd -n test -k "system-images;android-33;google_apis;x86_64" --device "pixel"
+          emulator -avd test -no-window -no-audio -gpu swiftshader_indirect &
+          adb wait-for-device
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start Appium
+        run: npx appium &
+
+      - name: Run Mobile Tests
+        run: npm run test:mobile
+
+      - name: Upload Mobile Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-test-report
+          path: reports/mobile
+
+  summary:
+    name: QA Pipeline Summary
+    needs: [api-tests, e2e-tests, performance-tests, mobile-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write Summary
+        run: |
+          echo "## ✅ QA Pipeline Execution Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- API Tests: ${{ needs.api-tests.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- E2E Tests: ${{ needs.e2e-tests.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Performance Tests: ${{ needs.performance-tests.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Mobile Tests: ${{ needs.mobile-tests.result || 'skipped' }}" >> $GITHUB_STEP_SUMMARY

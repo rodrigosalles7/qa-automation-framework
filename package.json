@@ -1,0 +1,33 @@
+{
+  "name": "qa-automation-framework",
+  "version": "1.0.0",
+  "description": "Monorepo de automação de testes com API, E2E, Performance e Mobile",
+  "main": "index.js",
+  "scripts": {
+    "test:api": "cd api-tests && npm test",
+    "test:e2e": "cd e2e-tests && npm test",
+    "test:performance": "cd performance-tests && npm test",
+    "test:mobile": "cd mobile-tests && npm test",
+    "test:all": "npm run test:api && npm run test:e2e && npm run test:performance",
+    "install:all": "npm install && cd api-tests && npm install && cd ../e2e-tests && npm install && cd ../performance-tests && npm install && cd ../mobile-tests && npm install"
+  },
+  "keywords": [
+    "automation",
+    "testing",
+    "qa",
+    "playwright",
+    "cypress",
+    "cucumber",
+    "k6",
+    "appium"
+  ],
+  "author": "",
+  "license": "ISC",
+  "workspaces": [
+    "api-tests",
+    "e2e-tests",
+    "performance-tests",
+    "mobile-tests"
+  ],
+  "devDependencies": {}
+}

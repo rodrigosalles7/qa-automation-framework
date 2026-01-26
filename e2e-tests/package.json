@@ -1,0 +1,32 @@
+{
+    "name": "e2e-tests",
+    "version": "1.0.0",
+    "description": "Testes E2E com Cucumber e Cypress",
+    "main": "index.js",
+    "scripts": {
+        "cypress:open": "cypress open",
+        "cypress:run": "cypress run",
+        "test": "cypress run",
+        "test:headed": "cypress run --headed",
+        "test:chrome": "cypress run --browser chrome",
+        "test:firefox": "cypress run --browser firefox",
+        "test:edge": "cypress run --browser edge",
+        "test:login": "cypress run --spec 'cypress/e2e/features/login.feature'",
+        "test:checkout": "cypress run --spec 'cypress/e2e/features/checkout.feature'",
+        "test:report": "node generate-report.js"
+    },
+    "keywords": [
+        "cypress",
+        "cucumber",
+        "e2e",
+        "testing"
+    ],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "@badeball/cypress-cucumber-preprocessor": "^24.0.0",
+        "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+        "cypress": "^15.9.0",
+        "multiple-cucumber-html-reporter": "^3.9.3"
+    }
+}

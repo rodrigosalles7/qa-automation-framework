@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Test results
+test-results/
+results/
+reports/
+allure-results/
+allure-report/
+cucumber-reports/
+
+# Playwright
+playwright-report/
+playwright/.cache/
+
+# Cypress
+cypress/videos/
+cypress/downloads/
+screenshots
+
+# K6
+summary.html
+
+# Appium
+appium-logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Mobile
+*.apk
+!mobile-tests/apps/*.apk

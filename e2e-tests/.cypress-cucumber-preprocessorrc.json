@@ -1,0 +1,18 @@
+{
+    "json": {
+        "enabled": true,
+        "output": "cucumber-reports/cucumber-report.json",
+        "formatter": "cucumber-json-formatter"
+    },
+    "messages": {
+        "enabled": false
+    },
+    "html": {
+        "enabled": false
+    },
+    "stepDefinitions": [
+        "cypress/e2e/step_definitions/**/*.js"
+    ],
+    "filterSpecs": true,
+    "omitFiltered": false
+}
