@@ -216,7 +216,7 @@ For a quick setup, you can use the automated installation script:
 
 ```bash
 # Clone the repository
-git clone <your-repository-url>
+git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
 cd qa-automation-framework
 
 # Make the script executable and run it
@@ -228,7 +228,7 @@ chmod +x setup.sh
 
 ```powershell
 # Clone the repository
-git clone <your-repository-url>
+git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
 cd qa-automation-framework
 
 # Run the setup script
@@ -297,7 +297,7 @@ npm --version
 
 ```bash
 # Clone the repository
-git clone <your-repository-url>
+git clone <https://github.com/rodrigosalles7/qa-automation-framework.git>
 cd qa-automation-framework
 
 # Install all dependencies (root + all modules)
@@ -839,26 +839,181 @@ All test modules generate comprehensive HTML reports:
 
 ### GitHub Actions Workflows
 
-The project includes CI/CD pipelines that run automatically:
+The project includes powerful CI/CD pipelines with smart test execution:
 
 | Workflow | Trigger | Description |
 |----------|---------|-------------|
-| `qa-ci.yml` | Push/PR to main | Runs all test suites |
+| `qa-ci.yml` | Push/PR to main/develop | Runs test suites (all or selective based on PR title) |
 | `deploy-reports.yml` | After tests | Deploys reports to GitHub Pages |
 
-### Running Tests in CI
+---
 
-```yaml
-# Tests run automatically on:
-- Push to main/develop branches
-- Pull requests to main/develop branches
+### 🎯 Smart Test Execution
+
+The CI pipeline intelligently detects which tests to run based on **Pull Request titles** or **manual selection**.
+
+#### Automatic Execution (Pull Requests)
+
+When you create a Pull Request, the CI automatically detects which tests to run based on **keywords in the PR title**:
+
+| Keyword in PR Title | Tests Executed | Example PR Title |
+|---------------------|----------------|------------------|
+| `API` | API tests only | `[API] Add new endpoint tests` |
+| `E2E` | E2E tests only | `[E2E] Fix login flow tests` |
+| `Performance` or `Perf` | Performance tests only | `[Perf] Optimize load test thresholds` |
+| `Mobile` | Mobile tests only | `[Mobile] Add form validation tests` |
+| `All` | All test suites | `[All] Major refactor - run all tests` |
+| *No keyword* | All test suites | `Update README documentation` |
+
+**Examples:**
+
+```bash
+# PR Title: "[API] Add product filtering tests"
+# Result: ✅ Runs API tests only
+
+# PR Title: "[E2E] Update checkout flow"
+# Result: ✅ Runs E2E tests only
+
+# PR Title: "[Mobile] Fix login page tests"
+# Result: ✅ Runs Mobile tests only
+
+# PR Title: "[Performance] Increase VUs to 100"
+# Result: ✅ Runs Performance tests only
+
+# PR Title: "[API][E2E] Update authentication"
+# Result: ✅ Runs both API and E2E tests
+
+# PR Title: "Fix typo in documentation"
+# Result: ✅ Runs all tests (safe default)
 ```
 
-### Viewing CI Reports
+> 💡 **Pro Tip:** Use multiple keywords to run multiple test suites! Example: `[API][E2E] Update auth flow` will run both API and E2E tests.
+
+---
+
+### 🚀 Manual Workflow Execution
+
+You can also run tests manually from GitHub Actions with full control:
+
+#### Steps to Run Manually:
+
+1. **Go to Actions Tab**
+   - Navigate to your GitHub repository
+   - Click on the **Actions** tab
+
+2. **Select Workflow**
+   - Click on **QA CI Pipeline** workflow
+
+3. **Run Workflow**
+   - Click the **Run workflow** button (top right)
+   - You'll see a dropdown menu with options:
+
+4. **Configure Execution**
+   - **Use workflow from:** Select the branch (main, develop, feature/your-branch)
+   - **Select which test suite(s) to run:** Choose from:
+     - `api` - API tests only
+     - `e2e` - E2E tests only
+     - `performance` - Performance tests only
+     - `mobile` - Mobile tests only
+     - `all` - All test suites
+
+5. **Run**
+   - Click the green **Run workflow** button
+
+#### Manual Execution Examples:
+
+```yaml
+# Scenario 1: Test API changes on a feature branch
+Branch: feature/new-api-endpoint
+Test Suite: api
+Result: Runs API tests from your feature branch
+
+# Scenario 2: Run full regression on develop
+Branch: develop
+Test Suite: all
+Result: Runs all test suites from develop branch
+
+# Scenario 3: Test mobile changes before merging
+Branch: feature/mobile-improvements
+Test Suite: mobile
+Result: Runs mobile tests from your feature branch
+
+# Scenario 4: Quick E2E smoke test on main
+Branch: main
+Test Suite: e2e
+Result: Runs E2E tests from main branch
+```
+
+---
+
+### 📊 Viewing Test Reports
+
+After tests complete, you can view detailed reports:
+
+#### Option 1: GitHub Actions Artifacts
 
 1. Go to **Actions** tab in your GitHub repository
 2. Click on the workflow run
-3. Download artifacts or view deployed reports
+3. Scroll down to **Artifacts** section
+4. Download the reports you need:
+   - `api-playwright-report` - Playwright HTML report
+   - `e2e-cucumber-report` - Cucumber HTML report with feature breakdown
+   - `e2e-screenshots` - Cypress screenshots (on failure)
+   - `e2e-videos` - Cypress videos
+   - `performance-html-report` - K6 HTML report
+   - `mobile-test-report` - Mobile test HTML report
+
+#### Option 2: GitHub Pages (if configured)
+
+- Reports are automatically deployed to GitHub Pages after successful runs
+- Access at: `https://rodrigosalles7.github.io/qa-automation-framework/`
+
+#### Option 3: CI Summary
+
+- Click on any workflow run
+- View the **Summary** tab for a quick overview:
+  ```
+  🎯 QA Pipeline Execution Summary
+  
+  Test Results:
+  | Test Suite         | Status    |
+  |--------------------|-----------|
+  | API Tests          | ✅ success |
+  | E2E Tests          | ✅ success |
+  | Performance Tests  | ✅ success |
+  | Mobile Tests       | ⏭️ skipped |
+  
+  Execution Details:
+  - Trigger: pull_request
+  - Branch: feature/api-improvements
+  - Actor: yourusername
+  ```
+
+---
+
+### 🔧 CI/CD Configuration
+
+The pipeline is configured with:
+
+| Feature | Description |
+|---------|-------------|
+| **Node.js Version** | v20.x LTS |
+| **Parallel Execution** | Tests run in parallel for faster results |
+| **Continue on Error** | All tests run even if one fails |
+| **Artifact Retention** | Reports kept for 30 days |
+| **Timeout Protection** | E2E: 30 min, Mobile: 60 min |
+| **Smart Caching** | npm dependencies cached for faster builds |
+
+---
+
+### 💡 Best Practices for CI/CD
+
+1. **Use descriptive PR titles** with appropriate keywords
+2. **Run locally first** before pushing to CI
+3. **Check artifacts** for detailed test reports
+4. **Use manual execution** to test feature branches before PR
+5. **Monitor CI time** and optimize long-running tests
+6. **Review failed tests** in artifacts before re-running
 
 ---
 
