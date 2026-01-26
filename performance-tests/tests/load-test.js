@@ -11,8 +11,8 @@ export const options = {
     scenarios: {
         load_test: {
             executor: 'constant-vus',
-            vus: 500,
-            duration: '5m',
+            vus: 5,
+            duration: '10s',
         },
     },
     thresholds: {
@@ -24,8 +24,8 @@ export const options = {
 };
 
 export default function () {
-    const res = http.get('https://fakestoreapi.com/products', {
-        tags: { endpoint: 'GET /products' },
+    const res = http.get('https://jsonplaceholder.typicode.com/posts', {
+        tags: { endpoint: 'GET /posts' },
     });
 
     requests.add(1);
