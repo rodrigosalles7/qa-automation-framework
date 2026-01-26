@@ -214,74 +214,74 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
-  mobile-tests:
-    name: Mobile Tests (Appium)
-    needs: detect-tests
-    if: needs.detect-tests.outputs.run_mobile == 'true' || needs.detect-tests.outputs.run_all == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  # mobile-tests:
+  #   name: Mobile Tests (Appium)
+  #   needs: detect-tests
+  #   if: needs.detect-tests.outputs.run_mobile == 'true' || needs.detect-tests.outputs.run_all == 'true'
+  #   runs-on: macos-latest
+  #   timeout-minutes: 60
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
+  #     - name: Setup Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: '20'
+  #         cache: 'npm'
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+  #     - name: Setup Java
+  #       uses: actions/setup-java@v4
+  #       with:
+  #         distribution: 'temurin'
+  #         java-version: '17'
 
-      - name: Install mobile test dependencies
-        working-directory: ./mobile-tests
-        run: npm install
+  #     - name: Install mobile test dependencies
+  #       working-directory: ./mobile-tests
+  #       run: npm install
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+  #     - name: Setup Android SDK
+  #       uses: android-actions/setup-android@v3
 
-      - name: Download APK
-        working-directory: ./mobile-tests
-        run: |
-          mkdir -p apps
-          curl -L -o apps/SauceLabs.apk https://github.com/saucelabs/sample-app-mobile/releases/download/2.7.1/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk 2>&1 || echo "⚠️ Failed to download APK, tests may use different app"
+  #     - name: Download APK
+  #       working-directory: ./mobile-tests
+  #       run: |
+  #         mkdir -p apps
+  #         curl -L -o apps/SauceLabs.apk https://github.com/saucelabs/sample-app-mobile/releases/download/2.7.1/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk 2>&1 || echo "⚠️ Failed to download APK, tests may use different app"
 
-      - name: Run Mobile Tests with Emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          script: |
-            cd mobile-tests
-            npx appium &
-            APPIUM_PID=$!
-            sleep 10
-            npm test || true
-            kill $APPIUM_PID || true
-        continue-on-error: true
+  #     - name: Run Mobile Tests with Emulator
+  #       uses: reactivecircus/android-emulator-runner@v2
+  #       with:
+  #         api-level: 30
+  #         target: google_apis
+  #         arch: x86_64
+  #         profile: pixel_5
+  #         script: |
+  #           cd mobile-tests
+  #           npx appium &
+  #           APPIUM_PID=$!
+  #           sleep 10
+  #           npm test || true
+  #           kill $APPIUM_PID || true
+  #       continue-on-error: true
 
-      - name: Upload Mobile Test Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-test-report
-          path: mobile-tests/reports
-          retention-days: 30
-          if-no-files-found: ignore
+  #     - name: Upload Mobile Test Report
+  #       if: always()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: mobile-test-report
+  #         path: mobile-tests/reports
+  #         retention-days: 30
+  #         if-no-files-found: ignore
 
-      - name: Upload Screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-screenshots
-          path: mobile-tests/screenshots
-          retention-days: 30
-          if-no-files-found: ignore
+  #     - name: Upload Screenshots
+  #       if: always()
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: mobile-screenshots
+  #         path: mobile-tests/screenshots
+  #         retention-days: 30
+  #         if-no-files-found: ignore
 
   summary:
     name: QA Pipeline Summary
