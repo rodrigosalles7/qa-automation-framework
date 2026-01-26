@@ -1,3 +1,4 @@
+@Regression @login
 Feature: Login to Sauce Demo
 
     As a user of the system
@@ -7,7 +8,7 @@ Feature: Login to Sauce Demo
     Background:
         Given that I am on the login page
 
-    @positive @login
+    @Smoke @positive
     Scenario: Login with valid credentials
         When I fill the username field with "standard_user"
         And I fill the password field with "secret_sauce"
@@ -15,7 +16,7 @@ Feature: Login to Sauce Demo
         Then I should be redirected to the products page
         And I should see the title "Products"
 
-    @positive @login
+    @Smoke @positive
     Scenario: Login and navigate to the cart
         When I fill the username field with "standard_user"
         And I fill the password field with "secret_sauce"
@@ -24,42 +25,42 @@ Feature: Login to Sauce Demo
         When I click on the cart icon
         Then I should be on the cart page
 
-    @negative @login
+    @negative
     Scenario: Login with incorrect password
         When I fill the username field with "standard_user"
         And I fill the password field with "wrong_password"
         And I click the login button
         Then I should see the error message "Epic sadface: Username and password do not match any user in this service"
 
-    @negative @login
+    @negative
     Scenario: Login with non-existent user
         When I fill the username field with "non_existent_user"
         And I fill the password field with "secret_sauce"
         And I click the login button
         Then I should see the error message "Epic sadface: Username and password do not match any user in this service"
 
-    @negative @login
+    @negative
     Scenario: Login with required fields blank - empty username
         When I fill the username field with ""
         And I fill the password field with "secret_sauce"
         And I click the login button
         Then I should see the error message "Epic sadface: Username is required"
 
-    @negative @login
+    @negative
     Scenario: Login with required fields blank - empty password
         When I fill the username field with "standard_user"
         And I fill the password field with ""
         And I click the login button
         Then I should see the error message "Epic sadface: Password is required"
 
-    @negative @login
+    @negative
     Scenario: Login with both fields empty
         When I fill the username field with ""
         And I fill the password field with ""
         And I click the login button
         Then I should see the error message "Epic sadface: Username is required"
 
-    @negative @login
+    @negative
     Scenario: Login with locked user
         When I fill the username field with "locked_out_user"
         And I fill the password field with "secret_sauce"

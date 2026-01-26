@@ -1,3 +1,4 @@
+@Regression @checkout
 Feature: E-commerce Checkout Flow
 
     As an e-commerce customer
@@ -7,27 +8,27 @@ Feature: E-commerce Checkout Flow
     Background:
         Given that I am logged in to the system as "standard_user"
 
-    @positive @checkout
+    @Smoke @positive
     Scenario: Add product to cart successfully
         When I add the product "Sauce Labs Backpack" to the cart
         Then the cart badge should show "1"
         And the product button should change to "Remove"
 
-    @positive @checkout
+    @positive
     Scenario: Add multiple products to cart
         When I add the product "Sauce Labs Backpack" to the cart
         And I add the product "Sauce Labs Bike Light" to the cart
         And I add the product "Sauce Labs Bolt T-Shirt" to the cart
         Then the cart badge should show "3"
 
-    @positive @checkout
+    @positive
     Scenario: Remove product from cart
         When I add the product "Sauce Labs Backpack" to the cart
         And I remove the product "Sauce Labs Backpack" from the cart
         Then the cart badge should not be visible
         And the product button should change to "Add to cart"
 
-    @positive @checkout
+    @Smoke @positive
     Scenario: Complete purchase with valid data
         When I add the product "Sauce Labs Backpack" to the cart
         And I add the product "Sauce Labs Bike Light" to the cart
@@ -46,7 +47,7 @@ Feature: E-commerce Checkout Flow
         Then I should see the success message "Thank you for your order!"
         And I should see the order confirmation
 
-    @positive @checkout
+    @positive
     Scenario: Verify calculation of values in checkout
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart
@@ -61,7 +62,7 @@ Feature: E-commerce Checkout Flow
         And I should see the tax amount
         And I should see the correct total amount
 
-    @negative @checkout
+    @negative
     Scenario: Try to complete checkout without filling in first name
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart
@@ -74,7 +75,7 @@ Feature: E-commerce Checkout Flow
         And I click the "Continue" button
         Then I should see the error message "Error: First Name is required"
 
-    @negative @checkout
+    @negative
     Scenario: Try to complete checkout without filling in last name
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart
@@ -87,7 +88,7 @@ Feature: E-commerce Checkout Flow
         And I click the "Continue" button
         Then I should see the error message "Error: Last Name is required"
 
-    @negative @checkout
+    @negative
     Scenario: Try to complete checkout without filling in postal code
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart
@@ -100,7 +101,7 @@ Feature: E-commerce Checkout Flow
         And I click the "Continue" button
         Then I should see the error message "Error: Postal Code is required"
 
-    @negative @checkout
+    @negative
     Scenario: Try to access checkout with empty cart
         When I go to the cart
         Then the "Checkout" button should be visible
@@ -114,7 +115,7 @@ Feature: E-commerce Checkout Flow
         Then I should be on the order review page
         And the product list should be empty
 
-    @positive @checkout
+    @positive
     Scenario: Cancel checkout and return to cart
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart

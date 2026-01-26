@@ -9,8 +9,8 @@ module.exports = defineConfig({
         specPattern: 'cypress/e2e/features/**/*.feature',
         supportFile: 'cypress/support/e2e.js',
 
-        viewportWidth: 1280,
-        viewportHeight: 720,
+        // viewportWidth: 1280,
+        // viewportHeight: 720,
 
         screenshotOnRunFailure: true,
         trashAssetsBeforeRuns: false,

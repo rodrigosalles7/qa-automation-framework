@@ -23,6 +23,8 @@ summary.html
 
 # Appium
 appium-logs/
+*.apk
+mobile-tests/apps/
 
 # IDE
 .vscode/
