@@ -242,11 +242,7 @@ jobs:
       - name: Install Appium UIAutomator2 driver
         working-directory: ./mobile-tests
         run: |
-          if npx appium driver list --installed --json 2>/dev/null | grep -q 'uiautomator2'; then
-            echo "uiautomator2 already installed"
-          else
-            npx appium driver install uiautomator2 || echo "⚠️ driver install failed, proceeding"
-          fi
+          npx appium driver install uiautomator2
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
@@ -277,8 +273,8 @@ jobs:
           profile: pixel_5
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: ./mobile-tests
           script: |
-            cd mobile-tests
             npx appium &
             APPIUM_PID=$!
             sleep 10
