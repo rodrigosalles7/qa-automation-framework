@@ -218,7 +218,7 @@ jobs:
     name: Mobile Tests (Appium)
     needs: detect-tests
     if: needs.detect-tests.outputs.run_mobile == 'true' || needs.detect-tests.outputs.run_all == 'true'
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Checkout code
@@ -267,7 +267,7 @@ jobs:
         with:
           api-level: 30
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_5
           script: |
             cd mobile-tests
