@@ -14,7 +14,7 @@ const getBaseUrl = (): string => {
   const baseUrl = urls[env];
   if (!baseUrl) {
     console.warn(`BASE_URL not configured for environment: ${env}, using default`);
-    return 'https://api.example.com'; // Add your default URL here
+    return 'https://fakestoreapi.com'; // Add your default URL here
   }
   return baseUrl;
 };
