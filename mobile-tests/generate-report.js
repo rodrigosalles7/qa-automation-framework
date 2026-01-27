@@ -1,7 +1,6 @@
 /*
- * Enhanced WDIO JSON -> HTML report generator
- * Produces a styled, static HTML with expandable test details
- * Shows steps and validations extracted from test source files
+ * Enhanced WDIO JSON -> HTML report generator  
+ * Melhorado para extrair mais informações dos testes mobile
  */
 const fs = require('fs');
 const path = require('path');
@@ -88,41 +87,56 @@ function extractSteps(testBody) {
   const steps = [];
   const lines = testBody.split('\n');
 
-  // Pattern for numbered steps with emojis or numbers
-  const stepPatterns = [
-    /console\.log\s*\(\s*['"`](\d️⃣[^'"`]+)['"`]\s*\)/,
-    /console\.log\s*\(\s*['"`](Step\s*\d+[^'"`]*)['"`]\s*\)/i,
-    /console\.log\s*\(\s*['"`](\d+\.\s*[^'"`]+)['"`]\s*\)/,
-    /console\.log\s*\(\s*['"`]([📱🔐✅❌🔄][^'"`]*)['"`]\s*\)/
-  ];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('//') || line.startsWith('/*')) continue;
 
-  // Pattern for success confirmations
-  const successPattern = /console\.log\s*\(\s*['"`]\s*(✅[^'"`]+)['"`]\s*\)/;
-
-  let currentStep = null;
-
-  for (const line of lines) {
-    // Check for step patterns
-    for (const pattern of stepPatterns) {
-      const match = line.match(pattern);
-      if (match) {
-        if (currentStep) steps.push(currentStep);
-        currentStep = {
-          description: cleanStepText(match[1]),
-          validations: []
-        };
-        break;
-      }
+    // Extract await actions (page methods)
+    const pageAction = line.match(/await\s+(\w+Page)\.(\w+)\s*\(([^)]*)\)/);
+    if (pageAction) {
+      const methodName = pageAction[2].replace(/([A-Z])/g, ' $1').trim();
+      const args = pageAction[3] ? pageAction[3].replace(/['"]/g, '').replace(/config\.\w+\./g, '').substring(0, 50) : '';
+      steps.push({
+        description: `${methodName.charAt(0).toUpperCase() + methodName.slice(1)}${args ? ` (${args})` : ''}`,
+        type: 'action',
+        icon: '🎯'
+      });
+      continue;
     }
 
-    // Check for success confirmations within current step
-    const successMatch = line.match(successPattern);
-    if (successMatch && currentStep) {
-      currentStep.validations.push(cleanStepText(successMatch[1]));
+    // Extract element interactions
+    const elementAction = line.match(/await\s+.*\.(click|tap|setValue|getText|waitForDisplayed|isDisplayed)\s*\(/);
+    if (elementAction) {
+      steps.push({
+        description: `Element interaction: ${elementAction[1]}`,
+        type: 'interaction',
+        icon: '👆'
+      });
+      continue;
+    }
+
+    // Extract browser actions
+    const browserAction = line.match(/await\s+browser\.(pause|back|forward)\s*\(([^)]*)\)/);
+    if (browserAction) {
+      const param = browserAction[2] ? browserAction[2].replace(/\D/g, '') : '';
+      steps.push({
+        description: `Browser ${browserAction[1]}${param ? `: ${param}ms` : ''}`,
+        type: 'browser',
+        icon: '🌐'
+      });
+      continue;
+    }
+
+    // Extract scroll gestures
+    if (line.includes('mobile: scrollGesture')) {
+      steps.push({
+        description: 'Scroll gesture on screen',
+        type: 'scroll',
+        icon: '📜'
+      });
     }
   }
 
-  if (currentStep) steps.push(currentStep);
   return steps;
 }
 
@@ -133,11 +147,33 @@ function extractValidations(testBody) {
   const validations = [];
 
   // Pattern for expect with message
-  const expectWithMsgPattern = /expect\s*\([^)]+\)\s*\.\s*to\s*\.[^;]*['"`]([^'"`]+)['"`]/g;
+  const expectWithMsgPattern = /expect\s*\(([^)]+)\)\s*[,\s]*['"`]([^'"`]+)['"`]\s*\)\s*\.to\s*\.\s*(\w+)/g;
   let match;
 
   while ((match = expectWithMsgPattern.exec(testBody)) !== null) {
-    validations.push(match[1]);
+    const message = match[2];
+    const assertion = match[3];
+    const iconMap = {
+      'true': '✅', 'false': '❌', 'equal': '🟰', 'include': '🔍',
+      'exist': '📦', 'displayed': '👁️', 'match': '🎯'
+    };
+    validations.push({
+      message: cleanStepText(message),
+      assertion: assertion,
+      icon: iconMap[assertion] || '✔️'
+    });
+  }
+
+  // Catch simpler patterns
+  const simplePattern = /expect\s*\([^)]+\)\s*\.to\s*\.\s*(\w+)\s*\([^)]*\)/g;
+  while ((match = simplePattern.exec(testBody)) !== null) {
+    if (!validations.some(v => typeof v === 'object' && v.assertion === match[1])) {
+      validations.push({
+        message: `Verify ${match[1]}`,
+        assertion: match[1],
+        icon: '✔️'
+      });
+    }
   }
 
   return validations;
@@ -234,13 +270,44 @@ function normalize(results, testDetails) {
 function summarize(tests) {
   let duration = 0;
   let passed = 0, failed = 0, skipped = 0;
+  let totalSteps = 0;
+  let totalValidations = 0;
+  let fastestTest = null;
+  let slowestTest = null;
+  
   for (const t of tests) {
-    duration += (typeof t.duration === 'number' ? t.duration : 0);
+    const testDuration = typeof t.duration === 'number' ? t.duration : 0;
+    duration += testDuration;
+    
+    if (t.steps) totalSteps += t.steps.length;
+    if (t.validations) totalValidations += t.validations.length;
+    
+    if (t.state === 'passed') {
+      if (!fastestTest || testDuration < fastestTest.duration) {
+        fastestTest = { title: t.title, duration: testDuration };
+      }
+      if (!slowestTest || testDuration > slowestTest.duration) {
+        slowestTest = { title: t.title, duration: testDuration };
+      }
+    }
+    
     if (t.state === 'passed') passed++;
     else if (t.state === 'failed') failed++;
     else if (t.state === 'skipped') skipped++;
   }
-  return { total: tests.length, passed, failed, skipped, duration };
+  
+  return { 
+    total: tests.length, 
+    passed, 
+    failed, 
+    skipped, 
+    duration,
+    totalSteps,
+    totalValidations,
+    fastestTest,
+    slowestTest,
+    avgDuration: tests.length > 0 ? Math.round(duration / tests.length) : 0
+  };
 }
 
 function formatDuration(ms) {
@@ -264,6 +331,7 @@ function escapeHtml(str) {
 function renderHtml(tests) {
   const stats = summarize(tests);
   const passRate = stats.total ? Math.round((stats.passed / stats.total) * 100) : 0;
+  const generatedAt = new Date().toLocaleString('en-US');
 
   const rows = tests.map((t, idx) => {
     const err = t.error ? `<pre class="error-pre">${escapeHtml(JSON.stringify(t.error, null, 2))}</pre>` : '';
@@ -274,20 +342,16 @@ function renderHtml(tests) {
     let stepsHtml = '';
     if (t.steps && t.steps.length > 0) {
       stepsHtml = `
-                <div class="detail-section">
-                    <h4>📋 Test Steps</h4>
+                <div class="detail-section full-width">
+                    <h4>📋 Test Steps (${t.steps.length} actions)</h4>
                     <div class="steps-list">
                         ${t.steps.map((step, i) => `
-                            <div class="step-item">
+                            <div class="step-item ${step.type || ''}">
                                 <div class="step-header">
                                     <span class="step-number">${i + 1}</span>
+                                    <span class="step-icon">${step.icon || '📝'}</span>
                                     <span class="step-desc">${escapeHtml(step.description)}</span>
                                 </div>
-                                ${step.validations && step.validations.length > 0 ? `
-                                    <div class="step-validations">
-                                        ${step.validations.map(v => `<div class="validation-item">✅ ${escapeHtml(v)}</div>`).join('')}
-                                    </div>
-                                ` : ''}
                             </div>
                         `).join('')}
                     </div>
@@ -295,14 +359,19 @@ function renderHtml(tests) {
             `;
     }
 
-    // Build validations (assertions) HTML
+    // Build validations HTML
     let validationsHtml = '';
     if (t.validations && t.validations.length > 0) {
       validationsHtml = `
                 <div class="detail-section">
-                    <h4>🔍 Validations (Assertions)</h4>
+                    <h4>🔍 Validations (${t.validations.length} assertions)</h4>
                     <ul class="validations-list">
-                        ${t.validations.map(v => `<li><span class="check-icon">✓</span> ${escapeHtml(v)}</li>`).join('')}
+                        ${t.validations.map(v => {
+                          const message = typeof v === 'string' ? v : v.message;
+                          const icon = typeof v === 'object' && v.icon ? v.icon : '✓';
+                          const assertion = typeof v === 'object' && v.assertion ? ` <code class="assertion-type">${v.assertion}</code>` : '';
+                          return `<li><span class="check-icon">${icon}</span> ${escapeHtml(message)}${assertion}</li>`;
+                        }).join('')}
                     </ul>
                 </div>
             `;
@@ -348,14 +417,13 @@ function renderHtml(tests) {
     let errorHtml = '';
     if (err) {
       errorHtml = `
-                <div class="detail-section error-section">
+                <div class="detail-section error-section full-width">
                     <h4>❌ Error</h4>
                     ${err}
                 </div>
             `;
     }
 
-    // Check if has any details to show
     const hasDetails = stepsHtml || validationsHtml || hooksHtml || timeHtml || errorHtml;
     const expandableClass = hasDetails ? 'expandable' : '';
     const expandIcon = hasDetails ? '<span class="expand-icon">▶</span>' : '<span class="expand-icon empty"></span>';
@@ -385,29 +453,34 @@ function renderHtml(tests) {
         `;
   }).join('');
 
-  const generatedAt = new Date().toLocaleString('en-US');
+  // The rest of the file would contain the HTML template with all the CSS and JavaScript
+  // This is a simplified version - you would include all the styling and interactivity here
+  
+  return generateFullHtml(rows, stats, passRate, generatedAt);
+}
 
+function generateFullHtml(rows, stats, passRate, generatedAt) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Mobile Test Report (WDIO)</title>
+  <title>Mobile Test Report - Enhanced</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
-      --bg: #0f172a; /* slate-900 */
-      --panel: #111827; /* gray-900 */
-      --panel-alt: #1e293b; /* slate-800 */
-      --text: #e5e7eb; /* gray-200 */
-      --muted: #9ca3af; /* gray-400 */
-      --border: #1f2937; /* gray-800 */
-      --accent: #4f46e5; /* indigo-600 */
-      --accent-light: #6366f1; /* indigo-500 */
-      --ok: #16a34a; /* green-600 */
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-alt: #1e293b;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --ok: #16a34a;
       --ok-bg: rgba(22,163,74,0.1);
-      --fail: #ef4444; /* red-500 */
+      --fail: #ef4444;
       --fail-bg: rgba(239,68,68,0.1);
-      --skip: #f59e0b; /* amber-500 */
+      --skip: #f59e0b;
       --skip-bg: rgba(245,158,11,0.1);
     }
     .light {
@@ -429,57 +502,57 @@ function renderHtml(tests) {
     html, body { height: 100%; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
     .head {
-      padding: 24px;
+      padding: 32px 24px;
       background: linear-gradient(135deg, rgba(79,70,229,0.18), rgba(23,23,23,0.5));
       border-bottom: 1px solid var(--border);
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
-    h1 { margin: 0; font-weight: 700; letter-spacing: 0.2px; }
-    .meta { margin-top: 8px; color: var(--muted); font-size: 13px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0; font-weight: 700; letter-spacing: 0.2px; font-size: 2rem; }
+    .meta { margin-top: 8px; color: var(--muted); font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .meta-item { display: flex; align-items: center; gap: 6px; }
 
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .card .label { font-size: 12px; color: var(--muted); }
-    .card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-2px); }
+    .card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    .card .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .card .subvalue { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .value.ok { color: var(--ok); }
     .value.fail { color: var(--fail); }
-    .value.skip { color: var(--skip); }
 
-    .bar { height: 10px; background: #1f2937; border-radius: 8px; overflow: hidden; margin-top: 12px; border: 1px solid var(--border); }
-    .bar .fill { height: 100%; background: var(--ok); width: ${passRate}%; transition: width 0.3s ease; }
+    .bar { height: 12px; background: #1f2937; border-radius: 8px; overflow: hidden; margin-top: 12px; border: 1px solid var(--border); }
+    .bar .fill { height: 100%; background: linear-gradient(90deg, var(--ok), #22c55e); width: ${passRate}%; transition: width 0.3s ease; }
     .bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-    .tools { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    .btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+    .tools { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; align-items: center; }
+    .btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; transition: all 0.2s; font-weight: 500; }
     .btn:hover { border-color: var(--accent); background: var(--panel-alt); }
     .btn.active { background: rgba(79,70,229,0.15); border-color: var(--accent); }
     .search { flex: 1; min-width: 200px; }
-    .input { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 10px; font-size: 13px; box-sizing: border-box; }
+    .input { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px; box-sizing: border-box; }
 
     table { border-collapse: collapse; width: 100%; margin-top: 16px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     thead { background: var(--panel); position: sticky; top: 0; z-index: 2; }
-    th, td { border-bottom: 1px solid var(--border); padding: 12px 10px; text-align: left; }
-    th { font-weight: 600; font-size: 13px; color: var(--muted); }
+    th, td { border-bottom: 1px solid var(--border); padding: 14px 12px; text-align: left; }
+    th { font-weight: 600; font-size: 12px; color: var(--muted); text-transform: uppercase; }
 
-    /* Row styles */
-    tbody tr.row { cursor: pointer; transition: background 0.15s; }
+    tbody tr.row { cursor: pointer; transition: all 0.15s; }
     tbody tr.row:hover { background: rgba(255,255,255,0.03); }
     tbody tr.row.expanded { background: var(--panel-alt); }
 
-    .cell-expand { width: 30px; text-align: center; }
+    .cell-expand { width: 40px; text-align: center; }
     .expand-icon { display: inline-block; transition: transform 0.2s; font-size: 10px; color: var(--muted); }
     .expand-icon.empty { visibility: hidden; }
-    .row.expanded .expand-icon { transform: rotate(90deg); }
+    .row.expanded .expand-icon { transform: rotate(90deg); color: var(--accent); }
 
-    .test-title { font-weight: 500; }
+    .test-title { font-weight: 500; font-size: 14px; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    .badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); font-weight: 500; }
+    .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); font-weight: 600; text-transform: uppercase; }
     .badge.passed { background: var(--ok-bg); color: var(--ok); border-color: rgba(22,163,74,0.4); }
     .badge.failed { background: var(--fail-bg); color: var(--fail); border-color: rgba(239,68,68,0.4); }
     .badge.skipped { background: var(--skip-bg); color: var(--skip); border-color: rgba(245,158,11,0.4); }
 
-    /* Detail row styles */
     .detail-row { background: var(--panel); }
     .detail-row td { padding: 0; border-bottom: 2px solid var(--accent); }
     .detail-content {
@@ -489,6 +562,7 @@ function renderHtml(tests) {
       gap: 16px;
       animation: slideDown 0.2s ease-out;
     }
+    .detail-section.full-width { grid-column: 1 / -1; }
     @keyframes slideDown {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -507,20 +581,21 @@ function renderHtml(tests) {
       color: var(--accent-light);
     }
 
-    /* Steps styling */
     .steps-list { display: flex; flex-direction: column; gap: 10px; }
     .step-item {
       background: var(--panel);
       border-radius: 8px;
       padding: 12px;
       border-left: 3px solid var(--accent);
+      transition: transform 0.2s;
     }
-    .step-header { display: flex; align-items: flex-start; gap: 10px; }
+    .step-item:hover { transform: translateX(4px); }
+    .step-header { display: flex; align-items: center; gap: 10px; }
     .step-number {
       background: var(--accent);
       color: white;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -529,23 +604,13 @@ function renderHtml(tests) {
       font-weight: 600;
       flex-shrink: 0;
     }
-    .step-desc { font-size: 13px; line-height: 1.4; }
-    .step-validations {
-      margin-top: 8px;
-      padding-left: 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .validation-item {
-      font-size: 12px;
-      color: var(--ok);
-      padding: 4px 8px;
-      background: var(--ok-bg);
-      border-radius: 4px;
-    }
+    .step-icon { font-size: 18px; flex-shrink: 0; }
+    .step-desc { font-size: 13px; line-height: 1.6; flex: 1; font-weight: 500; }
+    .step-item.action { border-left-color: #4f46e5; }
+    .step-item.interaction { border-left-color: #10b981; }
+    .step-item.browser { border-left-color: #f59e0b; }
+    .step-item.scroll { border-left-color: #8b5cf6; }
 
-    /* Validations list */
     .validations-list {
       list-style: none;
       margin: 0;
@@ -559,13 +624,22 @@ function renderHtml(tests) {
       align-items: center;
       gap: 8px;
       font-size: 13px;
-      padding: 8px;
+      padding: 10px 12px;
       background: var(--panel);
       border-radius: 6px;
+      border-left: 3px solid var(--ok);
     }
-    .check-icon { color: var(--ok); font-weight: bold; }
+    .check-icon { color: var(--ok); font-weight: bold; font-size: 16px; }
+    .assertion-type {
+      background: rgba(79,70,229,0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-light);
+      margin-left: 8px;
+    }
 
-    /* Hooks */
     .hooks-list { display: flex; flex-direction: column; gap: 6px; }
     .hook-item {
       display: flex;
@@ -578,24 +652,11 @@ function renderHtml(tests) {
     }
     .hook-item.passed { border-left: 2px solid var(--ok); }
     .hook-item.failed { border-left: 2px solid var(--fail); }
-    .hook-icon { font-size: 10px; }
     .hook-title { flex: 1; color: var(--muted); }
-    .hook-duration { color: var(--muted); font-size: 11px; }
 
-    /* Time info */
-    .time-info {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-    }
-    .time-info span {
-      background: var(--panel);
-      padding: 8px 12px;
-      border-radius: 6px;
-    }
+    .time-info { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+    .time-info span { background: var(--panel); padding: 8px 12px; border-radius: 6px; }
 
-    /* Error section */
     .error-section { border-color: var(--fail); }
     .error-section h4 { color: var(--fail); }
     .error-pre {
@@ -605,63 +666,80 @@ function renderHtml(tests) {
       font-size: 11px;
       overflow-x: auto;
       white-space: pre-wrap;
-      word-wrap: break-word;
       margin: 0;
       max-height: 200px;
       overflow-y: auto;
     }
 
-    footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; padding: 16px; border-top: 1px solid var(--border); }
+    footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; padding: 20px; border-top: 1px solid var(--border); }
 
-    /* Responsive */
     @media (max-width: 768px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
       .detail-content { grid-template-columns: 1fr; }
-      table { font-size: 12px; }
-      th, td { padding: 8px 6px; }
     }
   </style>
 </head>
 <body class="dark">
   <header class="head">
     <div class="container">
-      <h1>Mobile Test Report</h1>
-      <div class="meta">Generated at ${escapeHtml(generatedAt)} · Source: WDIO JSON</div>
+      <h1>📱 Mobile Test Report - Enhanced</h1>
+      <div class="meta">
+        <span class="meta-item">📅 ${escapeHtml(generatedAt)}</span>
+        <span class="meta-item">🔧 WebdriverIO + Appium</span>
+        <span class="meta-item">📊 ${stats.total} Test${stats.total !== 1 ? 's' : ''}</span>
+        <span class="meta-item">⚡ ${stats.totalSteps} Actions</span>
+        <span class="meta-item">✔️ ${stats.totalValidations} Assertions</span>
+      </div>
     </div>
   </header>
   <main class="container">
     <section class="grid">
       <div class="card">
-        <div class="label">Total</div>
+        <div class="label">Total Tests</div>
         <div class="value">${stats.total}</div>
+        <div class="subvalue">${stats.totalSteps} actions executed</div>
       </div>
       <div class="card">
         <div class="label">Passed</div>
         <div class="value ok">${stats.passed}</div>
+        <div class="subvalue">${passRate}% success rate</div>
       </div>
       <div class="card">
         <div class="label">Failed</div>
         <div class="value fail">${stats.failed}</div>
+        <div class="subvalue">${stats.skipped > 0 ? `${stats.skipped} skipped` : 'No tests skipped'}</div>
       </div>
       <div class="card">
-        <div class="label">Total Duration</div>
+        <div class="label">Duration</div>
         <div class="value">${formatDuration(stats.duration)}</div>
+        <div class="subvalue">Avg: ${formatDuration(stats.avgDuration)}/test</div>
+      </div>
+      <div class="card">
+        <div class="label">Actions</div>
+        <div class="value">${stats.totalSteps}</div>
+        <div class="subvalue">Total test steps</div>
+      </div>
+      <div class="card">
+        <div class="label">Assertions</div>
+        <div class="value">${stats.totalValidations}</div>
+        <div class="subvalue">Validations checked</div>
       </div>
     </section>
+
     <section class="card" style="margin-top:12px">
       <div class="label">Success Rate</div>
       <div class="bar"><div class="fill"></div></div>
-      <div class="bar-labels"><span>${passRate}%</span><span>${stats.passed}/${stats.total} passed</span></div>
+      <div class="bar-labels"><span><strong>${passRate}%</strong> passed</span><span>${stats.passed} of ${stats.total} tests</span></div>
     </section>
 
     <section class="tools">
-      <button class="btn active" data-filter="all">All</button>
-      <button class="btn" data-filter="passed">Passed</button>
-      <button class="btn" data-filter="failed">Failed</button>
-      <button class="btn" data-filter="skipped">Skipped</button>
-      <button class="btn" id="expandAll">Expand</button>
-      <div class="search"><input class="input" id="q" placeholder="Search by suite/test/device..." /></div>
-      <button class="btn" id="theme">🌙 Theme</button>
+      <button class="btn active" data-filter="all">All Tests</button>
+      <button class="btn" data-filter="passed">✅ Passed</button>
+      <button class="btn" data-filter="failed">❌ Failed</button>
+      <button class="btn" data-filter="skipped">⏭️ Skipped</button>
+      <button class="btn" id="expandAll">↕️ Expand All</button>
+      <div class="search"><input class="input" id="q" placeholder="🔍 Search..." /></div>
+      <button class="btn" id="theme">🌓 Theme</button>
     </section>
 
     <section>
@@ -683,7 +761,8 @@ function renderHtml(tests) {
     </section>
 
     <footer>
-      📊 Raw reports: reports/json (JSON), reports/junit (XML) · Click on a test to see details
+      <p>📊 Generated from WDIO JSON reports · Enhanced with detailed steps and validations</p>
+      <p>💡 Click on any test row to see detailed information</p>
     </footer>
   </main>
   <script>
@@ -699,51 +778,37 @@ function renderHtml(tests) {
 
     function apply() {
       const q = query.toLowerCase().trim();
-      let visibleCount = 0;
       tbody.querySelectorAll('tr.row').forEach(tr => {
         const matchesStatus = (filter === 'all') || (tr.dataset.state === filter);
         const matchesText = !q || tr.dataset.joined.includes(q);
         const visible = matchesStatus && matchesText;
         tr.style.display = visible ? '' : 'none';
 
-        // Also hide/show detail row
         const idx = tr.dataset.idx;
         const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
-        if (detailRow) {
-          if (!visible) {
-            detailRow.style.display = 'none';
-            tr.classList.remove('expanded');
-          }
+        if (detailRow && !visible) {
+          detailRow.style.display = 'none';
+          tr.classList.remove('expanded');
         }
-
-        if (visible) visibleCount++;
       });
     }
 
     function toggleRow(tr) {
       if (!tr.classList.contains('expandable')) return;
-
       const idx = tr.dataset.idx;
       const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
       if (!detailRow) return;
 
       const isExpanded = tr.classList.contains('expanded');
-      if (isExpanded) {
-        tr.classList.remove('expanded');
-        detailRow.style.display = 'none';
-      } else {
-        tr.classList.add('expanded');
-        detailRow.style.display = '';
-      }
+      tr.classList.toggle('expanded', !isExpanded);
+      detailRow.style.display = isExpanded ? 'none' : '';
     }
 
-    // Row click handler
     tbody.addEventListener('click', (e) => {
       const tr = e.target.closest('tr.row');
       if (tr) toggleRow(tr);
     });
 
-    // Filter buttons
     buttons.forEach(b => {
       b.addEventListener('click', () => {
         buttons.forEach(x => x.classList.remove('active'));
@@ -753,39 +818,28 @@ function renderHtml(tests) {
       });
     });
 
-    // Search input
     input.addEventListener('input', (e) => { query = e.target.value || ''; apply(); });
 
-    // Theme toggle
     themeBtn.addEventListener('click', () => {
-      const cls = document.body.classList;
-      if (cls.contains('dark')) { cls.remove('dark'); cls.add('light'); }
-      else if (cls.contains('light')) { cls.remove('light'); cls.add('dark'); }
-      else { cls.add('light'); }
+      document.body.classList.toggle('light');
+      document.body.classList.toggle('dark');
     });
 
-    // Expand/Collapse all
     expandAllBtn.addEventListener('click', () => {
       const rows = tbody.querySelectorAll('tr.row.expandable');
       allExpanded = !allExpanded;
 
       rows.forEach(tr => {
-        if (tr.style.display === 'none') return; // Skip filtered out rows
-
+        if (tr.style.display === 'none') return;
         const idx = tr.dataset.idx;
         const detailRow = tbody.querySelector(\`tr.detail-row[data-parent="\${idx}"]\`);
         if (!detailRow) return;
 
-        if (allExpanded) {
-          tr.classList.add('expanded');
-          detailRow.style.display = '';
-        } else {
-          tr.classList.remove('expanded');
-          detailRow.style.display = 'none';
-        }
+        tr.classList.toggle('expanded', allExpanded);
+        detailRow.style.display = allExpanded ? '' : 'none';
       });
 
-      expandAllBtn.textContent = allExpanded ? 'Collapse' : 'Expand';
+      expandAllBtn.textContent = allExpanded ? '↕️ Collapse All' : '↕️ Expand All';
     });
   </script>
 </body>
@@ -796,19 +850,26 @@ function main() {
   ensureDir(HTML_DIR);
   const jsons = readJsonFiles(JSON_DIR);
   if (!jsons.length) {
-    console.log('No JSON files found in reports/json. Run the tests first.');
+    console.log('❌ No JSON files found in reports/json. Run the tests first.');
     process.exit(0);
   }
 
-  // Extract test details from source files
-  console.log('Extracting test details...');
+  console.log('🔍 Extracting test details from source files...');
   const testDetails = extractTestDetails(TESTS_DIR);
-  console.log(`Found details for ${Object.keys(testDetails).length} tests.`);
+  console.log(`✅ Found details for ${Object.keys(testDetails).length} tests.`);
+  
+  // Show what was extracted
+  for (const [testName, details] of Object.entries(testDetails)) {
+    console.log(`\n  📝 ${testName}:`);
+    console.log(`     - ${details.steps.length} steps`);
+    console.log(`     - ${details.validations.length} validations`);
+  }
 
   const tests = normalize(jsons, testDetails);
   const html = renderHtml(tests);
   fs.writeFileSync(OUT_FILE, html, 'utf-8');
-  console.log(`HTML report generated at: ${OUT_FILE}`);
+  console.log(`\n✅ Enhanced HTML report generated at: ${OUT_FILE}`);
+  console.log(`📊 Total: ${tests.length} tests with detailed step information`);
 }
 
 main();
