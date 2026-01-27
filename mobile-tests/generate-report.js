@@ -13,13 +13,19 @@ function ensureDir(dir) {
 function readJsonFiles(dir) {
   if (!fs.existsSync(dir)) return [];
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  console.log(`📂 Found ${files.length} JSON files: ${files.join(', ')}`);
+
   const results = [];
   for (const f of files) {
     try {
-      const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+      const filePath = path.join(dir, f);
+      const content = fs.readFileSync(filePath, 'utf-8');
+      const data = JSON.parse(content);
+
+      console.log(`   ✅ Parsed ${f} (${content.length} bytes)`);
       results.push(data);
     } catch (e) {
-      console.warn(`Skipping invalid JSON: ${f} -> ${e.message}`);
+      console.warn(`   ⚠️ Skipping invalid JSON: ${f} -> ${e.message}`);
     }
   }
   return results;
@@ -188,20 +194,37 @@ function cleanStepText(text) {
 
 function normalize(results, testDetails) {
   const tests = [];
+  let jsonFileIndex = 0;
+
   for (const r of results) {
-    const cid = r.cid || r.runner?.cid || 'cid';
+    jsonFileIndex++;
+    const cid = r.cid || r.runner?.cid || `cid-${jsonFileIndex}`;
     const capabilities = r.capabilities || r.runner?.capabilities || {};
     const device = capabilities.deviceName || capabilities['appium:deviceName'] || capabilities.browserName || 'device';
 
+    console.log(`\n  📄 Processing JSON file ${jsonFileIndex}:`, {
+      cid,
+      hasSuites: !!r.suites,
+      suitesType: Array.isArray(r.suites) ? 'array' : typeof r.suites,
+      suitesCount: Array.isArray(r.suites) ? r.suites.length : (r.suites ? Object.keys(r.suites).length : 0)
+    });
+
     const suites = Array.isArray(r.suites) ? r.suites : (r.suites ? Object.values(r.suites) : []);
+
     for (const s of suites) {
       const suiteTitle = s.title || s.name || 'Suite';
+      console.log(`    📦 Suite: "${suiteTitle}"`);
+
       const suiteTests = Array.isArray(s.tests) ? s.tests : (s.tests ? Object.values(s.tests) : []);
+      console.log(`       Tests found: ${suiteTests.length}`);
+
       for (const t of suiteTests) {
         const title = t.title || t.name || 'Test';
         const state = t.state || t.status || (t.error ? 'failed' : 'passed');
         const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
         const error = t.error || t.errors || null;
+
+        console.log(`       ✓ "${title}" - ${state}`);
 
         // Get steps and validations from parsed test files
         const details = testDetails[title] || { steps: [], validations: [] };
@@ -236,13 +259,18 @@ function normalize(results, testDetails) {
       }
     }
 
-    if (tests.length === 0 && Array.isArray(r.tests)) {
+    // Fallback: check if tests are at root level
+    if (Array.isArray(r.tests) && r.tests.length > 0) {
+      console.log(`    📦 Root level tests found: ${r.tests.length}`);
       for (const t of r.tests) {
         const title = t.title || 'Test';
         const state = t.state || t.status || (t.error ? 'failed' : 'passed');
         const duration = typeof t.duration === 'number' ? t.duration : (t._duration || 0);
         const error = t.error || null;
         const details = testDetails[title] || { steps: [], validations: [] };
+
+        console.log(`       ✓ "${title}" - ${state}`);
+
         tests.push({
           cid,
           device,
@@ -260,6 +288,8 @@ function normalize(results, testDetails) {
       }
     }
   }
+
+  console.log(`\n  📊 Total tests collected: ${tests.length}`);
   return tests;
 }
 
