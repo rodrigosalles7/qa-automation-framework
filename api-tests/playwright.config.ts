@@ -4,13 +4,19 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const getBaseUrl = (): string => {
-  const env = process.env.ENV || 'prod';
+  const env = process.env.ENV || 'dev';
   const urls: Record<string, string | undefined> = {
     dev: process.env.BASE_URL_DEV,
     hml: process.env.BASE_URL_HML,
     prod: process.env.BASE_URL_PROD
   };
-  return urls[env] || 'https://fakestoreapi.com';
+
+  const baseUrl = urls[env];
+  if (!baseUrl) {
+    console.warn(`BASE_URL not configured for environment: ${env}, using default`);
+    return 'https://api.example.com'; // Add your default URL here
+  }
+  return baseUrl;
 };
 
 export default defineConfig({

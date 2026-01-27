@@ -11,7 +11,12 @@ const getBaseUrl = () => {
         hml: process.env.BASE_URL_HML,
         prod: process.env.BASE_URL_PROD
     };
-    return urls[env] || urls.prod;
+    
+    const baseUrl = urls[env];
+    if (!baseUrl) {
+        throw new Error(`BASE_URL not configured for environment: ${env}`);
+    }
+    return baseUrl;
 };
 
 module.exports = defineConfig({
