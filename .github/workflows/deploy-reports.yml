@@ -126,6 +126,8 @@ jobs:
             rm -rf reports/mobile/*
             cp -r artifacts/mobile-test-report/* reports/mobile/ || true
             echo "✅ Mobile report updated"
+            echo "📱 Mobile report contents:"
+            ls -la reports/mobile/ || true
           else
             echo "ℹ️ No new Mobile report - keeping existing"
           fi

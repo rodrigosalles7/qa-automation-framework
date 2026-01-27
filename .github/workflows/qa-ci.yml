@@ -298,10 +298,25 @@ jobs:
         if: always()
         working-directory: ./mobile-tests
         run: |
-          if [ -d "reports/json" ]; then
-            node generate-report.js || echo "⚠️ Failed to generate HTML report"
+          echo "📊 Checking for JSON reports..."
+          ls -la reports/ || true
+          ls -la reports/json/ || true
+          
+          if [ -d "reports/json" ] && [ "$(ls -A reports/json)" ]; then
+            echo "✅ JSON reports found, generating HTML report..."
+            node generate-report.js
+            
+            if [ -f "reports/html/index.html" ]; then
+              echo "✅ HTML report generated successfully"
+              ls -la reports/html/
+            else
+              echo "❌ HTML report generation failed - index.html not found"
+            fi
           else
             echo "⚠️ No JSON reports found - skipping HTML generation"
+            echo "Creating empty report directory structure..."
+            mkdir -p reports/html
+            echo "<html><body><h1>No mobile test results available</h1><p>Tests may have been skipped or failed to run.</p></body></html>" > reports/html/index.html
           fi
 
       - name: Upload Mobile Test Report
@@ -309,9 +324,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mobile-test-report
-          path: mobile-tests/reports
+          path: mobile-tests/reports/html
           retention-days: 30
-          if-no-files-found: ignore
+          if-no-files-found: warn
 
   summary:
     name: QA Pipeline Summary
