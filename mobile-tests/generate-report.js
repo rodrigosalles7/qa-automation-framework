@@ -1,7 +1,3 @@
-/*
- * Enhanced WDIO JSON -> HTML report generator  
- * Melhorado para extrair mais informações dos testes mobile
- */
 const fs = require('fs');
 const path = require('path');
 
@@ -274,14 +270,14 @@ function summarize(tests) {
   let totalValidations = 0;
   let fastestTest = null;
   let slowestTest = null;
-  
+
   for (const t of tests) {
     const testDuration = typeof t.duration === 'number' ? t.duration : 0;
     duration += testDuration;
-    
+
     if (t.steps) totalSteps += t.steps.length;
     if (t.validations) totalValidations += t.validations.length;
-    
+
     if (t.state === 'passed') {
       if (!fastestTest || testDuration < fastestTest.duration) {
         fastestTest = { title: t.title, duration: testDuration };
@@ -290,17 +286,17 @@ function summarize(tests) {
         slowestTest = { title: t.title, duration: testDuration };
       }
     }
-    
+
     if (t.state === 'passed') passed++;
     else if (t.state === 'failed') failed++;
     else if (t.state === 'skipped') skipped++;
   }
-  
-  return { 
-    total: tests.length, 
-    passed, 
-    failed, 
-    skipped, 
+
+  return {
+    total: tests.length,
+    passed,
+    failed,
+    skipped,
     duration,
     totalSteps,
     totalValidations,
@@ -367,11 +363,11 @@ function renderHtml(tests) {
                     <h4>🔍 Validations (${t.validations.length} assertions)</h4>
                     <ul class="validations-list">
                         ${t.validations.map(v => {
-                          const message = typeof v === 'string' ? v : v.message;
-                          const icon = typeof v === 'object' && v.icon ? v.icon : '✓';
-                          const assertion = typeof v === 'object' && v.assertion ? ` <code class="assertion-type">${v.assertion}</code>` : '';
-                          return `<li><span class="check-icon">${icon}</span> ${escapeHtml(message)}${assertion}</li>`;
-                        }).join('')}
+        const message = typeof v === 'string' ? v : v.message;
+        const icon = typeof v === 'object' && v.icon ? v.icon : '✓';
+        const assertion = typeof v === 'object' && v.assertion ? ` <code class="assertion-type">${v.assertion}</code>` : '';
+        return `<li><span class="check-icon">${icon}</span> ${escapeHtml(message)}${assertion}</li>`;
+      }).join('')}
                     </ul>
                 </div>
             `;
@@ -455,7 +451,7 @@ function renderHtml(tests) {
 
   // The rest of the file would contain the HTML template with all the CSS and JavaScript
   // This is a simplified version - you would include all the styling and interactivity here
-  
+
   return generateFullHtml(rows, stats, passRate, generatedAt);
 }
 
@@ -857,7 +853,7 @@ function main() {
   console.log('🔍 Extracting test details from source files...');
   const testDetails = extractTestDetails(TESTS_DIR);
   console.log(`✅ Found details for ${Object.keys(testDetails).length} tests.`);
-  
+
   // Show what was extracted
   for (const [testName, details] of Object.entries(testDetails)) {
     console.log(`\n  📝 ${testName}:`);
