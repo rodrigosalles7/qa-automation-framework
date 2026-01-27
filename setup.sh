@@ -49,12 +49,31 @@ cd mobile-tests && npm install && cd ..
 echo -e "${GREEN}✓ All dependencies installed${NC}"
 
 # Install Playwright browsers
-echo -e "\n${YELLOW}[3/4] Installing Playwright browsers...${NC}"
+echo -e "\n${YELLOW}[3/5] Installing Playwright browsers...${NC}"
 cd api-tests && npx playwright install && cd ..
 echo -e "${GREEN}✓ Playwright browsers installed${NC}"
 
+# Configure environment files
+echo -e "\n${YELLOW}[4/5] Configuring environment files...${NC}"
+
+if [ -f "api-tests/.env.example" ] && [ ! -f "api-tests/.env" ]; then
+    cp api-tests/.env.example api-tests/.env
+    echo -e "${GREEN}✓ api-tests/.env created from .env.example${NC}"
+else
+    echo -e "${YELLOW}⚠ api-tests/.env already exists or .env.example not found${NC}"
+fi
+
+if [ -f "e2e-tests/.env.example" ] && [ ! -f "e2e-tests/.env" ]; then
+    cp e2e-tests/.env.example e2e-tests/.env
+    echo -e "${GREEN}✓ e2e-tests/.env created from .env.example${NC}"
+else
+    echo -e "${YELLOW}⚠ e2e-tests/.env already exists or .env.example not found${NC}"
+fi
+
+echo -e "${GREEN}✓ Environment files configured${NC}"
+
 # Check K6
-echo -e "\n${YELLOW}[4/4] Checking K6...${NC}"
+echo -e "\n${YELLOW}[5/5] Checking K6...${NC}"
 if command -v k6 &> /dev/null; then
     K6_VERSION=$(k6 version 2>&1 | head -n 1)
     echo -e "${GREEN}✓ K6 installed: ${K6_VERSION}${NC}"

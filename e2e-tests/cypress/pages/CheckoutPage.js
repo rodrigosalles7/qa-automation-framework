@@ -17,23 +17,8 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.checkoutButton).should('be.visible').click();
     }
 
-    clickContinueShopping() {
-        cy.get(CheckoutPageLocators.continueShoppingButton).click();
-    }
-
-    removeItemFromCart(itemName) {
-        cy.contains(CheckoutPageLocators.cartItems, itemName)
-            .find('button')
-            .click();
-    }
-
     verifyCheckoutButtonIsVisible() {
         cy.get(CheckoutPageLocators.checkoutButton).should('be.visible');
-    }
-
-    verifyCheckoutInformationPage() {
-        cy.url().should('include', '/checkout-step-one.html');
-        cy.get(CheckoutPageLocators.firstNameInput).should('be.visible');
     }
 
     fillCheckoutInformation(firstName, lastName, postalCode) {
@@ -114,11 +99,6 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.finishButton).click();
     }
 
-    verifyCheckoutCompletePage() {
-        cy.url().should('include', '/checkout-complete.html');
-        cy.get(CheckoutPageLocators.completeHeader).should('be.visible');
-    }
-
     verifySuccessMessage(expectedMessage) {
         cy.get(CheckoutPageLocators.completeHeader).should('contain.text', expectedMessage);
     }
@@ -127,10 +107,6 @@ class CheckoutPage {
         cy.get(CheckoutPageLocators.completeHeader).should('be.visible');
         cy.get(CheckoutPageLocators.completeText).should('be.visible');
         cy.get(CheckoutPageLocators.backHomeButton).should('be.visible');
-    }
-
-    clickBackHome() {
-        cy.get(CheckoutPageLocators.backHomeButton).click();
     }
 }
 

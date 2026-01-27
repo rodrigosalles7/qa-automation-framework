@@ -27,10 +27,6 @@ Then('I should be redirected to the products page', () => {
     ProductsPage.verifyPageIsDisplayed();
 });
 
-Then('I should see the title {string}', (expectedTitle) => {
-    ProductsPage.verifyPageTitle(expectedTitle);
-});
-
 Then('I should see the error message {string}', (expectedMessage) => {
     LoginPage.verifyErrorMessage(expectedMessage);
 });

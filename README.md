@@ -86,6 +86,7 @@ This monorepo contains a comprehensive test automation framework designed for mo
 | **Playwright** | 1.57.0 | API testing framework |
 | **TypeScript** | 5.x | Programming language |
 | **@types/node** | 22.19.7 | Node.js type definitions |
+| **dotenv** | Latest | Environment variables management |
 
 ### E2E Testing Stack
 
@@ -95,6 +96,7 @@ This monorepo contains a comprehensive test automation framework designed for mo
 | **@badeball/cypress-cucumber-preprocessor** | 24.0.0 | Cucumber integration |
 | **@bahmutov/cypress-esbuild-preprocessor** | 2.2.8 | Fast bundling |
 | **multiple-cucumber-html-reporter** | 3.9.3 | HTML report generation |
+| **dotenv** | Latest | Environment variables management |
 
 ### Performance Testing Stack
 
@@ -146,6 +148,7 @@ qa-automation-framework/
 │   │   └── data.ts                # Mock data for CI
 │   ├── utils/
 │   │   └── helpers.ts             # Utility functions
+│   ├── .env.example               # Environment variables template
 │   ├── playwright.config.ts       # Playwright configuration
 │   └── package.json
 │
@@ -165,6 +168,7 @@ qa-automation-framework/
 │   │   ├── locators/              # Element locators
 │   │   └── support/               # Support files
 │   ├── cucumber-reports/          # Generated reports
+│   ├── .env.example               # Environment variables template
 │   ├── cypress.config.js          # Cypress configuration
 │   ├── generate-report.js         # Report generator
 │   └── package.json
@@ -325,7 +329,61 @@ cd mobile-tests && npm install && cd ..
 
 ---
 
-#### Step 3: Install Playwright Browsers (API Tests)
+#### Step 3: Configure Environment Variables
+
+Before running the tests, you need to configure the environment variables:
+
+```bash
+# For API Tests
+cd api-tests
+cp .env.example .env
+cd ..
+
+# For E2E Tests
+cd e2e-tests
+cp .env.example .env
+cd ..
+```
+
+**API Tests `.env` file:**
+
+```dotenv
+# Environment (dev, hml, prod)
+ENV=prod
+
+# URLs per environment
+BASE_URL_DEV=https://dev.fakestoreapi.com
+BASE_URL_HML=https://hml.fakestoreapi.com
+BASE_URL_PROD=https://fakestoreapi.com
+
+# Timeout (milliseconds)
+TIMEOUT=120000
+```
+
+**E2E Tests `.env` file:**
+
+```dotenv
+# Environment (dev, hml, prod)
+ENV=prod
+
+# URLs per environment
+BASE_URL_DEV=https://dev.saucedemo.com
+BASE_URL_HML=https://hml.saucedemo.com
+BASE_URL_PROD=https://www.saucedemo.com
+
+# Test credentials
+TEST_USERNAME=standard_user
+TEST_PASSWORD=secret_sauce
+```
+
+> **💡 Tip:** To run tests in a different environment, simply change `ENV=prod` to `ENV=dev` or `ENV=hml`, or pass it as an environment variable:
+> ```bash
+> ENV=dev npm test
+> ```
+
+---
+
+#### Step 4: Install Playwright Browsers (API Tests)
 
 ```bash
 cd api-tests
@@ -335,7 +393,7 @@ cd ..
 
 ---
 
-#### Step 4: Install K6 (Performance Tests)
+#### Step 5: Install K6 (Performance Tests)
 
 <details>
 <summary><b>🐧 Linux (Ubuntu/Debian)</b></summary>
@@ -398,7 +456,7 @@ k6 version
 
 ---
 
-#### Step 5: Setup for Mobile Tests (Optional)
+#### Step 6: Setup for Mobile Tests (Optional)
 
 <details>
 <summary><b>🐧 Linux</b></summary>
@@ -480,7 +538,7 @@ mkdir -p mobile-tests/apps
 
 ---
 
-#### Step 6: Create and Start Android Emulator
+#### Step 7: Create and Start Android Emulator
 
 After installing Android Studio, you need to create and start an Android emulator before running mobile tests.
 

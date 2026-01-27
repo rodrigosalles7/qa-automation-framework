@@ -2,12 +2,28 @@ const { defineConfig } = require('cypress');
 const createBundler = require('@bahmutov/cypress-esbuild-preprocessor');
 const { addCucumberPreprocessorPlugin } = require('@badeball/cypress-cucumber-preprocessor');
 const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor/esbuild');
+require('dotenv').config();
+
+const getBaseUrl = () => {
+    const env = process.env.ENV || 'prod';
+    const urls = {
+        dev: process.env.BASE_URL_DEV,
+        hml: process.env.BASE_URL_HML,
+        prod: process.env.BASE_URL_PROD
+    };
+    return urls[env] || urls.prod;
+};
 
 module.exports = defineConfig({
     e2e: {
-        baseUrl: 'https://www.saucedemo.com',
+        baseUrl: getBaseUrl(),
         specPattern: 'cypress/e2e/features/**/*.feature',
         supportFile: 'cypress/support/e2e.js',
+
+        env: {
+            TEST_USERNAME: process.env.TEST_USERNAME,
+            TEST_PASSWORD: process.env.TEST_PASSWORD
+        },
 
         // viewportWidth: 1280,
         // viewportHeight: 720,

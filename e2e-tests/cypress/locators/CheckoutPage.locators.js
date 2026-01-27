@@ -5,7 +5,6 @@ const CheckoutPageLocators = {
     // Cart Page
     cartItems: '[data-test="inventory-item"]',
     checkoutButton: '[data-test="checkout"]',
-    continueShoppingButton: '[data-test="continue-shopping"]',
 
     // Checkout Information Page
     firstNameInput: '[data-test="firstName"]',

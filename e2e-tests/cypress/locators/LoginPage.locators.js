@@ -2,8 +2,7 @@ const LoginPageLocators = {
     usernameInput: '[data-test="username"]',
     passwordInput: '[data-test="password"]',
     loginButton: '[data-test="login-button"]',
-    errorMessage: '[data-test="error"]',
-    errorButton: '[data-test="error-button"]'
+    errorMessage: '[data-test="error"]'
 };
 
 module.exports = LoginPageLocators;

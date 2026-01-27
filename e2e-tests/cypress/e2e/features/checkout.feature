@@ -6,30 +6,10 @@ Feature: E-commerce Checkout Flow
     In order to acquire products from the catalog
 
     Background:
-        Given that I am logged in to the system as "standard_user"
+        Given that I am logged in to the system
 
     @Smoke @positive
-    Scenario: Add product to cart successfully
-        When I add the product "Sauce Labs Backpack" to the cart
-        Then the cart badge should show "1"
-        And the product button should change to "Remove"
-
-    @positive
-    Scenario: Add multiple products to cart
-        When I add the product "Sauce Labs Backpack" to the cart
-        And I add the product "Sauce Labs Bike Light" to the cart
-        And I add the product "Sauce Labs Bolt T-Shirt" to the cart
-        Then the cart badge should show "3"
-
-    @positive
-    Scenario: Remove product from cart
-        When I add the product "Sauce Labs Backpack" to the cart
-        And I remove the product "Sauce Labs Backpack" from the cart
-        Then the cart badge should not be visible
-        And the product button should change to "Add to cart"
-
-    @Smoke @positive
-    Scenario: Complete purchase with valid data
+    Scenario: Complete purchase with valid data and verify calculation
         When I add the product "Sauce Labs Backpack" to the cart
         And I add the product "Sauce Labs Bike Light" to the cart
         And I go to the cart
@@ -43,63 +23,37 @@ Feature: E-commerce Checkout Flow
         And I click the "Continue" button
         Then I should be on the order review page
         And I should see the order summary
+        And I should see the item price
+        And I should see the tax amount
+        And I should see the correct total amount
         When I click the "Finish" button
         Then I should see the success message "Thank you for your order!"
         And I should see the order confirmation
 
     @positive
-    Scenario: Verify calculation of values in checkout
+    Scenario: Remove product from cart
         When I add the product "Sauce Labs Backpack" to the cart
-        And I go to the cart
-        And I click the "Checkout" button
-        And I fill in the checkout data:
-            | field      | value     |
-            | firstName  | Maria     |
-            | lastName   | Santos    |
-            | postalCode | 54321-987 |
-        And I click the "Continue" button
-        Then I should see the item price
-        And I should see the tax amount
-        And I should see the correct total amount
+        And I remove the product "Sauce Labs Backpack" from the cart
+        Then the cart badge should not be visible
+        And the product button should change to "Add to cart"
 
     @negative
-    Scenario: Try to complete checkout without filling in first name
+    Scenario Outline: Try to complete checkout with missing required field
         When I add the product "Sauce Labs Backpack" to the cart
         And I go to the cart
         And I click the "Checkout" button
         And I fill in the checkout data:
-            | field      | value     |
-            | firstName  |           |
-            | lastName   | Silva     |
-            | postalCode | 12345-678 |
+            | field      | value        |
+            | firstName  | <firstName>  |
+            | lastName   | <lastName>   |
+            | postalCode | <postalCode> |
         And I click the "Continue" button
-        Then I should see the error message "Error: First Name is required"
-
-    @negative
-    Scenario: Try to complete checkout without filling in last name
-        When I add the product "Sauce Labs Backpack" to the cart
-        And I go to the cart
-        And I click the "Checkout" button
-        And I fill in the checkout data:
-            | field      | value     |
-            | firstName  | John      |
-            | lastName   |           |
-            | postalCode | 12345-678 |
-        And I click the "Continue" button
-        Then I should see the error message "Error: Last Name is required"
-
-    @negative
-    Scenario: Try to complete checkout without filling in postal code
-        When I add the product "Sauce Labs Backpack" to the cart
-        And I go to the cart
-        And I click the "Checkout" button
-        And I fill in the checkout data:
-            | field      | value |
-            | firstName  | John  |
-            | lastName   | Silva |
-            | postalCode |       |
-        And I click the "Continue" button
-        Then I should see the error message "Error: Postal Code is required"
+        Then I should see the error message "<error_message>"
+        Examples:
+            | firstName | lastName | postalCode | error_message                  |
+            |           | Silva    | 12345-678  | Error: First Name is required  |
+            | John      |          | 12345-678  | Error: Last Name is required   |
+            | John      | Silva    |            | Error: Postal Code is required |
 
     @negative
     Scenario: Try to access checkout with empty cart

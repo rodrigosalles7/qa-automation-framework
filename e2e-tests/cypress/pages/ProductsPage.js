@@ -1,11 +1,6 @@
 const ProductsPageLocators = require('../locators/ProductsPage.locators');
 
 class ProductsPage {
-    verifyPageTitle(expectedTitle) {
-        cy.get(ProductsPageLocators.pageTitle).should('be.visible');
-        cy.get(ProductsPageLocators.pageTitle).should('have.text', expectedTitle);
-    }
-
     verifyPageIsDisplayed() {
         cy.url().should('include', '/inventory.html');
         cy.get(ProductsPageLocators.pageTitle).should('be.visible').should('have.text', 'Products');
@@ -35,38 +30,8 @@ class ProductsPage {
         }
     }
 
-    verifyProductButtonText(productName, expectedText) {
-        cy.contains(ProductsPageLocators.productsList, productName)
-            .find('button')
-            .should('contain', expectedText);
-    }
-
     goToCart() {
         cy.get(ProductsPageLocators.shoppingCartLink).click();
-    }
-
-    logout() {
-        cy.get(ProductsPageLocators.menuButton).click();
-        cy.get(ProductsPageLocators.logoutLink).should('be.visible').click();
-    }
-
-    getProductPrice(productName) {
-        return cy.contains(ProductsPageLocators.productsList, productName)
-            .find(ProductsPageLocators.inventoryItemPrice)
-            .invoke('text');
-    }
-
-    getProductCount() {
-        return cy.get(ProductsPageLocators.productsList).its('length');
-    }
-
-    sortProducts(sortOption) {
-        cy.get(ProductsPageLocators.productSortContainer).select(sortOption);
-    }
-
-    verifyProductsAreSorted(sortOption) {
-        cy.get(ProductsPageLocators.productSortContainer)
-            .should('have.value', sortOption);
     }
 }
 

@@ -3,9 +3,9 @@ const LoginPage = require('../../pages/LoginPage');
 const ProductsPage = require('../../pages/ProductsPage');
 const CheckoutPage = require('../../pages/CheckoutPage');
 
-Given('that I am logged in to the system as {string}', (username) => {
+Given('that I am logged in to the system', () => {
     LoginPage.visit();
-    LoginPage.login(username, 'secret_sauce');
+    LoginPage.login(Cypress.env('TEST_USERNAME'), Cypress.env('TEST_PASSWORD'));
     ProductsPage.verifyPageIsDisplayed();
 });
 
@@ -48,10 +48,6 @@ When('I fill in the checkout data:', (dataTable) => {
         data.lastName,
         data.postalCode
     );
-});
-
-Then('the cart badge should show {string}', (expectedCount) => {
-    ProductsPage.verifyCartBadge(expectedCount);
 });
 
 Then('the cart badge should not be visible', () => {

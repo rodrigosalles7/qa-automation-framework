@@ -35,6 +35,7 @@
         "@badeball/cypress-cucumber-preprocessor": "^24.0.0",
         "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
         "cypress": "^15.9.0",
+        "dotenv": "^17.2.3",
         "multiple-cucumber-html-reporter": "^3.9.3"
     },
     "overrides": {

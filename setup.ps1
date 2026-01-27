@@ -58,15 +58,35 @@ Write-Host "  All dependencies installed" -ForegroundColor Green
 
 # Install Playwright browsers
 Write-Host ""
-Write-Host "[3/4] Installing Playwright browsers..." -ForegroundColor Yellow
+Write-Host "[3/5] Installing Playwright browsers..." -ForegroundColor Yellow
 Set-Location api-tests
 npx playwright install
 Set-Location ..
 Write-Host "  Playwright browsers installed" -ForegroundColor Green
 
+# Configure environment files
+Write-Host ""
+Write-Host "[4/5] Configuring environment files..." -ForegroundColor Yellow
+
+if ((Test-Path "api-tests/.env.example") -and !(Test-Path "api-tests/.env")) {
+    Copy-Item "api-tests/.env.example" "api-tests/.env"
+    Write-Host "  api-tests/.env created from .env.example" -ForegroundColor Green
+} else {
+    Write-Host "  api-tests/.env already exists or .env.example not found" -ForegroundColor Yellow
+}
+
+if ((Test-Path "e2e-tests/.env.example") -and !(Test-Path "e2e-tests/.env")) {
+    Copy-Item "e2e-tests/.env.example" "e2e-tests/.env"
+    Write-Host "  e2e-tests/.env created from .env.example" -ForegroundColor Green
+} else {
+    Write-Host "  e2e-tests/.env already exists or .env.example not found" -ForegroundColor Yellow
+}
+
+Write-Host "  Environment files configured" -ForegroundColor Green
+
 # Check K6
 Write-Host ""
-Write-Host "[4/4] Checking K6..." -ForegroundColor Yellow
+Write-Host "[5/5] Checking K6..." -ForegroundColor Yellow
 if (Get-Command k6 -ErrorAction SilentlyContinue) {
     $k6Version = k6 version 2>&1 | Select-Object -First 1
     Write-Host "  K6 installed: $k6Version" -ForegroundColor Green
