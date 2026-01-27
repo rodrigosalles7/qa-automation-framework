@@ -5,13 +5,13 @@ const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor
 require('dotenv').config();
 
 const getBaseUrl = () => {
-    const env = process.env.ENV || 'prod';
+    const env = process.env.ENV || 'dev';
     const urls = {
         dev: process.env.BASE_URL_DEV,
         hml: process.env.BASE_URL_HML,
         prod: process.env.BASE_URL_PROD
     };
-    
+
     const baseUrl = urls[env];
     if (!baseUrl) {
         throw new Error(`BASE_URL not configured for environment: ${env}`);
