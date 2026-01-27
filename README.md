@@ -109,14 +109,16 @@ This monorepo contains a comprehensive test automation framework designed for mo
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Appium** | 3.1.2 | Mobile automation server |
-| **appium-uiautomator2-driver** | 6.7.11 | Android automation |
-| **WebdriverIO** | 9.23.2 | Test framework |
-| **@wdio/cli** | 9.23.2 | WebdriverIO CLI |
-| **@wdio/mocha-framework** | 9.23.2 | Mocha integration |
-| **@wdio/spec-reporter** | 9.23.2 | Console reporter |
-| **@wdio/json-reporter** | 9.20.0 | JSON reporter |
-| **@wdio/junit-reporter** | 9.20.0 | JUnit reporter |
+| **Appium** | 2.11.5 | Mobile automation server |
+| **appium-uiautomator2-driver** | 3.8.1 | Android automation |
+| **WebdriverIO** | 9.2.8 | Test framework |
+| **@wdio/cli** | 9.2.8 | WebdriverIO CLI |
+| **@wdio/mocha-framework** | 9.2.8 | Mocha integration |
+| **@wdio/spec-reporter** | 9.2.8 | Console reporter |
+| **@wdio/json-reporter** | 9.2.8 | JSON reporter |
+| **@wdio/junit-reporter** | 9.2.8 | JUnit reporter |
+| **@wdio/appium-service** | 9.2.8 | Appium service integration |
+| **@wdio/local-runner** | 9.2.8 | Local test runner |
 | **Mocha** | 11.7.5 | Test runner |
 | **Chai** | 4.3.10 | Assertion library |
 
