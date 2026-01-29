@@ -1,15 +1,12 @@
+import { ENV_CONFIG } from './env.config';
+
 export const API_CONFIG = {
-    baseURL: 'https://fakestoreapi.com',
-    endpoints: {
-        products: '/products',
-        users: '/users',
-        carts: '/carts',
-        auth: '/auth/login'
-    },
-    timeout: 30000,
+    baseURL: ENV_CONFIG.baseURL,
+    endpoints: ENV_CONFIG.endpoints,
+    timeout: ENV_CONFIG.timeout,
     headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Content-Type': ENV_CONFIG.headers.contentType,
+        'Accept': ENV_CONFIG.headers.accept
     }
 };
 

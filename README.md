@@ -58,15 +58,18 @@ This monorepo contains a comprehensive test automation framework designed for mo
 ### Key Features
 
 - ✅ **Full Test Coverage** - API, E2E, Performance, and Mobile testing
+- ✅ **Centralized Configuration** - All settings managed via environment variables
+- ✅ **Zero Hardcoded Values** - Complete externalization of configuration
+- ✅ **Type-Safe Configuration** - TypeScript validation for API tests
+- ✅ **Multi-Environment Support** - Dev, Staging, and Production configurations
 - ✅ **HTML Reports** - Beautiful reports for all test types
 - ✅ **Page Object Model** - Clean architecture for E2E and Mobile tests
 - ✅ **BDD with Cucumber** - Human-readable test scenarios
-- ✅ **CI/CD Integration** - GitHub Actions workflows included
+- ✅ **CI/CD Integration** - GitHub Actions workflows with environment variables
 - ✅ **Mock API Support** - Tests work in CI environments with blocked APIs
-- ✅ **Cross-Browser Testing** - Chrome, Firefox, Edge support
+- ✅ **Cross-Browser Testing** - Chrome, Firefox, Edge, Webkit support
 - ✅ **Mobile Viewport Testing** - Desktop and mobile viewport configurations
 - ✅ **Security Automation** - Dependabot and security audits configured
-- ✅ **Zero Critical Vulnerabilities** - All dependencies up-to-date and secure
 
 ---
 
@@ -143,13 +146,15 @@ qa-automation-framework/
 │   │   └── fixtures/
 │   │       └── mockable-request.fixture.ts
 │   ├── config/
-│   │   └── api.config.ts          # API configuration
+│   │   ├── env.config.ts          # Centralized environment configuration
+│   │   └── api.config.ts          # API configuration (uses env.config.ts)
 │   ├── mocks/
 │   │   └── data.ts                # Mock data for CI
 │   ├── utils/
 │   │   └── helpers.ts             # Utility functions
+│   ├── .env                       # Environment variables (21 variables)
 │   ├── .env.example               # Environment variables template
-│   ├── playwright.config.ts       # Playwright configuration
+│   ├── playwright.config.ts       # Playwright configuration (uses env.config.ts)
 │   └── package.json
 │
 ├── 📁 e2e-tests/                  # E2E Testing Module
@@ -167,10 +172,13 @@ qa-automation-framework/
 │   │   │   └── CheckoutPage.js
 │   │   ├── locators/              # Element locators
 │   │   └── support/               # Support files
+│   ├── config/
+│   │   └── env.config.js          # Centralized environment configuration
 │   ├── cucumber-reports/          # Generated reports
+│   ├── .env                       # Environment variables (29 variables)
 │   ├── .env.example               # Environment variables template
-│   ├── cypress.config.js          # Cypress configuration
-│   ├── generate-report.js         # Report generator
+│   ├── cypress.config.js          # Cypress configuration (uses env.config.js)
+│   ├── generate-report.js         # Report generator (uses env.config.js)
 │   └── package.json
 │
 ├── 📁 performance-tests/          # Performance Testing Module
@@ -331,55 +339,170 @@ cd mobile-tests && npm install && cd ..
 
 #### Step 3: Configure Environment Variables
 
-Before running the tests, you need to configure the environment variables:
+This framework uses **centralized environment configuration** with **zero hardcoded values**. All settings are managed through `.env` files and accessed via `config/env.config` files.
 
 ```bash
-# For API Tests
+# For API Tests (21 variables)
 cd api-tests
 cp .env.example .env
+# Edit .env with your settings
 cd ..
 
-# For E2E Tests
+# For E2E Tests (29 variables)
 cd e2e-tests
 cp .env.example .env
+# Edit .env with your settings
 cd ..
 ```
 
-**API Tests `.env` file:**
+### 🔑 Environment Variables Overview
+
+#### API Tests (21 Variables - All prefixed with `API_`)
+
+**Configuration Files:**
+- `.env` - Environment variables (21 variables)
+- `config/env.config.ts` - Centralized configuration with TypeScript validation
+- `config/api.config.ts` - API-specific settings (imports from env.config.ts)
+- `playwright.config.ts` - Playwright settings (imports from env.config.ts)
+
+**Variable Categories:**
 
 ```dotenv
-# Environment (dev, hml, prod)
-ENV=prod
+# Environment Selection
+API_ENV=prod                           # Options: dev, hml, prod
 
-# URLs per environment
-BASE_URL_DEV=https://dev.fakestoreapi.com
-BASE_URL_HML=https://hml.fakestoreapi.com
-BASE_URL_PROD=https://fakestoreapi.com
+# Base URLs (per environment)
+API_BASE_URL_DEV=https://dev.fakestoreapi.com
+API_BASE_URL_HML=https://hml.fakestoreapi.com
+API_BASE_URL_PROD=https://fakestoreapi.com
 
-# Timeout (milliseconds)
-TIMEOUT=120000
+# Browser Configuration
+API_BROWSER=chromium                   # Options: chromium, firefox, webkit
+API_HEADED=false                       # Run browser in headed mode
+API_TIMEOUT=120000                     # Request timeout in milliseconds
+
+# API Endpoints
+API_ENDPOINT_PRODUCTS=/products
+API_ENDPOINT_USERS=/users
+API_ENDPOINT_CARTS=/carts
+
+# Test Configuration
+API_TEST_WORKERS=4                     # Number of parallel workers
+API_TEST_RETRIES=2                     # Test retry count
+API_TRACE_MODE=on-first-retry          # Options: on, off, retain-on-failure, on-first-retry
+API_SCREENSHOT_MODE=only-on-failure    # Options: on, off, only-on-failure
+
+# Report Settings
+API_REPORT_OPEN=never                  # Options: always, never, on-failure
+API_REPORT_FOLDER=playwright-report
+API_REPORT_TITLE=API Test Results
+
+# Mock API (for CI/CD)
+API_MOCK_ENABLED=false                 # Enable mock API
 ```
 
-**E2E Tests `.env` file:**
+#### E2E Tests (29 Variables - All prefixed with `E2E_`)
+
+**Configuration Files:**
+- `.env` - Environment variables (29 variables)
+- `config/env.config.js` - Centralized configuration with validation
+- `cypress.config.js` - Cypress settings (imports from env.config.js)
+- `generate-report.js` - Report generator (imports from env.config.js)
+
+**Variable Categories:**
 
 ```dotenv
-# Environment (dev, hml, prod)
-ENV=prod
+# Environment Selection
+E2E_ENV=prod                           # Options: dev, hml, prod
 
-# URLs per environment
-BASE_URL_DEV=https://dev.saucedemo.com
-BASE_URL_HML=https://hml.saucedemo.com
-BASE_URL_PROD=https://www.saucedemo.com
+# Base URLs (per environment)
+E2E_BASE_URL_DEV=https://dev.saucedemo.com
+E2E_BASE_URL_HML=https://hml.saucedemo.com
+E2E_BASE_URL_PROD=https://www.saucedemo.com
 
-# Test credentials
-TEST_USERNAME=standard_user
-TEST_PASSWORD=secret_sauce
+# Test Credentials
+E2E_TEST_USERNAME=standard_user
+E2E_TEST_PASSWORD=secret_sauce
+
+# Browser Configuration
+E2E_BROWSER=chrome                     # Options: chrome, firefox, edge, electron
+E2E_HEADED=false                       # Run browser in headed mode
+
+# Viewport Configuration
+E2E_VIEWPORT_WIDTH=1920                # Desktop viewport width
+E2E_VIEWPORT_HEIGHT=1080               # Desktop viewport height
+E2E_VIEWPORT_MOBILE_WIDTH=375          # Mobile viewport width
+E2E_VIEWPORT_MOBILE_HEIGHT=812         # Mobile viewport height
+
+# Timeout Configuration
+E2E_DEFAULT_COMMAND_TIMEOUT=10000      # Default command timeout
+E2E_PAGE_LOAD_TIMEOUT=60000            # Page load timeout
+E2E_REQUEST_TIMEOUT=30000              # API request timeout
+
+# Test Execution
+E2E_BASE_URL=https://www.saucedemo.com # Active base URL
+E2E_VIDEO_RECORDING=true               # Record test videos
+E2E_SCREENSHOT_ON_FAILURE=true         # Screenshot on test failure
+E2E_RETRIES_OPEN_MODE=0                # Retries in interactive mode
+E2E_RETRIES_RUN_MODE=2                 # Retries in headless mode
+
+# Report Settings
+E2E_REPORT_FOLDER=cucumber-reports     # Report output folder
+E2E_REPORT_NAME=Cucumber Test Report   # Report title
+E2E_REPORT_PAGE_TITLE=E2E Test Results # HTML page title
+E2E_REPORT_DISPLAY_DURATION=true       # Show test duration
+E2E_REPORT_CUSTOM_METADATA=true        # Include custom metadata
+
+# Feature Flags
+E2E_ENABLE_TAGS=true                   # Enable Cucumber tags
+E2E_ENABLE_SCREENSHOTS=true            # Enable screenshots
+E2E_CHROME_WEB_SECURITY=false          # Disable web security (testing only)
 ```
 
-> **💡 Tip:** To run tests in a different environment, simply change `ENV=prod` to `ENV=dev` or `ENV=hml`, or pass it as an environment variable:
-> ```bash
-> ENV=dev npm test
-> ```
+### 💡 Configuration Benefits
+
+| Feature | Benefit |
+|---------|----------|
+| **Centralized Configuration** | Single source of truth for all settings |
+| **No Hardcoded Values** | All values externalized to .env files |
+| **Type-Safe (API)** | TypeScript validation prevents configuration errors |
+| **Environment Switching** | Easy switching between dev/hml/prod |
+| **VS Code Compatible** | Works with both CLI and VS Code test runner |
+| **CI/CD Ready** | GitHub Actions integration with environment variables |
+| **Prefixed Variables** | `API_` and `E2E_` prefixes prevent naming conflicts |
+| **Default Values** | All variables have sensible defaults |
+| **Validation** | Runtime validation catches invalid values early |
+
+### 🔄 Environment Switching
+
+Switch environments easily:
+
+```bash
+# Method 1: Update .env file
+API_ENV=dev npm test
+
+# Method 2: Inline environment variable
+cd api-tests
+API_ENV=dev npm test
+
+# Method 3: Export for session
+export API_ENV=dev
+npm test
+```
+
+### 🎯 Configuration Architecture
+
+```
+API Tests Flow:
+.env → config/env.config.ts → config/api.config.ts → playwright.config.ts → Tests
+                           ↓
+                    Type-Safe Validation
+
+E2E Tests Flow:
+.env → config/env.config.js → cypress.config.js → Tests
+                          ↓           ↓
+                     Validation   generate-report.js
+```
 
 ---
 
@@ -681,6 +804,37 @@ npm test
 
 The API tests use **Playwright** with **TypeScript** to test the [FakeStore API](https://fakestoreapi.com), a free fake REST API for testing and prototyping.
 
+### Architecture
+
+**Centralized Configuration:**
+- **21 environment variables** (all prefixed with `API_`)
+- **Zero hardcoded values** - everything in `.env`
+- **Type-safe configuration** - TypeScript validation
+- **config/env.config.ts** - Single source of truth
+- **Automatic environment switching** - dev/hml/prod
+
+**Configuration Files:**
+```
+api-tests/
+├── .env                      # 21 environment variables
+├── config/
+│   ├── env.config.ts         # Centralized config (imports .env)
+│   └── api.config.ts         # API config (imports env.config.ts)
+├── playwright.config.ts      # Playwright config (imports env.config.ts)
+└── tests/                    # Test files
+```
+
+### Environment Configuration
+
+All settings are managed via environment variables:
+- **Environment Selection:** `API_ENV` (dev/hml/prod)
+- **Browser Selection:** `API_BROWSER` (chromium/firefox/webkit)
+- **Timeouts:** `API_TIMEOUT`, `API_TEST_RETRIES`
+- **Trace Mode:** `API_TRACE_MODE` (on/off/retain-on-failure/on-first-retry)
+- **Screenshots:** `API_SCREENSHOT_MODE` (on/off/only-on-failure)
+- **Workers:** `API_TEST_WORKERS` (parallel execution)
+- **Reports:** `API_REPORT_TITLE`, `API_REPORT_FOLDER`
+
 ### Important Note: Mock API for CI/CD
 
 > ⚠️ **Why Mock?** The FakeStore API works perfectly for local testing, but blocks requests from GitHub Actions IP ranges. To ensure tests pass in CI/CD pipelines, we implemented a **mock layer** that simulates the API responses. This allows:
@@ -690,7 +844,7 @@ The API tests use **Playwright** with **TypeScript** to test the [FakeStore API]
 
 The mocking is controlled by environment variables:
 - `CI=true` - Automatically set by GitHub Actions, enables mocking
-- `MOCK_API=true` - Manual override to enable mocking locally
+- `API_MOCK_ENABLED=true` - Manual override to enable mocking locally
 
 ### Available Commands
 
@@ -749,6 +903,38 @@ npx playwright show-report
 ### About
 
 The E2E tests use **Cypress** with **Cucumber (BDD)** to test [Sauce Demo](https://www.saucedemo.com), a sample e-commerce application.
+
+### Architecture
+
+**Centralized Configuration:**
+- **29 environment variables** (all prefixed with `E2E_`)
+- **Zero hardcoded values** - everything in `.env`
+- **config/env.config.js** - Single source of truth
+- **Automatic environment switching** - dev/hml/prod
+- **Mobile viewport support** - Desktop and mobile configurations
+
+**Configuration Files:**
+```
+e2e-tests/
+├── .env                      # 29 environment variables
+├── config/
+│   └── env.config.js         # Centralized config (imports .env)
+├── cypress.config.js         # Cypress config (imports env.config.js)
+├── generate-report.js        # Report generator (imports env.config.js)
+└── cypress/                  # Test files
+```
+
+### Environment Configuration
+
+All settings are managed via environment variables:
+- **Environment Selection:** `E2E_ENV` (dev/hml/prod)
+- **Credentials:** `E2E_TEST_USERNAME`, `E2E_TEST_PASSWORD`
+- **Browser Selection:** `E2E_BROWSER` (chrome/firefox/edge/electron)
+- **Viewports:** `E2E_VIEWPORT_WIDTH/HEIGHT` (desktop), `E2E_VIEWPORT_MOBILE_WIDTH/HEIGHT` (mobile)
+- **Timeouts:** `E2E_DEFAULT_COMMAND_TIMEOUT`, `E2E_PAGE_LOAD_TIMEOUT`, `E2E_REQUEST_TIMEOUT`
+- **Retries:** `E2E_RETRIES_OPEN_MODE`, `E2E_RETRIES_RUN_MODE`
+- **Reports:** `E2E_REPORT_NAME`, `E2E_REPORT_FOLDER`, `E2E_REPORT_PAGE_TITLE`
+- **Features:** `E2E_VIDEO_RECORDING`, `E2E_SCREENSHOT_ON_FAILURE`
 
 ### Features Tested
 
@@ -1281,16 +1467,20 @@ Write-Host "  npm run test:mobile      - Run Mobile tests (requires emulator)"
 
 ## 📝 Best Practices Implemented
 
+- ✅ **Centralized Configuration** - Single source of truth via env.config files
+- ✅ **Environment Variables** - 50+ variables (21 API, 29 E2E) with prefixes
+- ✅ **Zero Hardcoded Values** - All settings externalized to .env files
+- ✅ **Type-Safe Configuration** - TypeScript validation for API tests
 - ✅ **Page Object Model (POM)** - For E2E and Mobile tests
 - ✅ **Separation of Concerns** - Config, tests, and utilities separated
 - ✅ **Positive and Negative Testing** - Comprehensive test coverage
 - ✅ **Error Handling** - Proper error management in all tests
-- ✅ **Externalized Configuration** - Easy to customize settings
 - ✅ **Detailed Reports** - HTML reports for all test types
-- ✅ **CI/CD Integration** - GitHub Actions workflows
+- ✅ **CI/CD Integration** - GitHub Actions workflows with environment variables
 - ✅ **Mock API Layer** - Enables testing in restricted environments
-- ✅ **Cross-Browser Support** - Chrome, Firefox, Edge testing
+- ✅ **Cross-Browser Support** - Chrome, Firefox, Edge, Webkit testing
 - ✅ **Responsive Testing** - Desktop and mobile viewports
+- ✅ **Multi-Environment Support** - Easy switching between dev/hml/prod
 
 ---
 

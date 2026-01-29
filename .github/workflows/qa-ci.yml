@@ -106,8 +106,14 @@ jobs:
         run: npm test
         continue-on-error: true
         env:
-          CI: true
-          PLAYWRIGHT_TEST_BASE_URL: https://fakestoreapi.com
+          # Environment configuration
+          API_ENV: ${{ secrets.API_ENV }}
+          API_BASE_URL_PROD: ${{ secrets.API_BASE_URL_PROD }}
+          # CI-specific settings (override defaults)
+          API_BROWSER: chromium
+          API_TEST_RETRIES: 2
+          API_TRACE_MODE: on-first-retry
+          API_SCREENSHOT_MODE: only-on-failure
 
       - name: Upload Playwright Report
         if: always()
@@ -140,6 +146,18 @@ jobs:
         working-directory: ./e2e-tests
         run: npm test
         continue-on-error: true
+        env:
+          # Environment configuration
+          E2E_ENV: ${{ secrets.E2E_ENV }}
+          E2E_BASE_URL_PROD: ${{ secrets.E2E_BASE_URL_PROD }}
+          # Credentials (required secrets)
+          E2E_TEST_USERNAME: ${{ secrets.E2E_TEST_USERNAME }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+          # CI-specific settings (override defaults)
+          E2E_BROWSER: chrome
+          E2E_VIDEO_RECORDING: false
+          E2E_RETRIES_RUN_MODE: 2
+          E2E_SCREENSHOT_ON_FAILURE: true
 
       - name: Generate Cucumber HTML Report
         if: always()

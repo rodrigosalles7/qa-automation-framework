@@ -1,51 +1,43 @@
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-const getBaseUrl = (): string => {
-  const env = process.env.ENV || 'dev';
-  const urls: Record<string, string | undefined> = {
-    dev: process.env.BASE_URL_DEV,
-    hml: process.env.BASE_URL_HML,
-    prod: process.env.BASE_URL_PROD
-  };
-
-  const baseUrl = urls[env];
-  if (!baseUrl) {
-    console.warn(`BASE_URL not configured for environment: ${env}, using default`);
-    return 'https://fakestoreapi.com'; // Add your default URL here
-  }
-  return baseUrl;
-};
+import { ENV_CONFIG } from './config/env.config';
 
 export default defineConfig({
-  testDir: './tests',
-  timeout: Number(process.env.TIMEOUT) || 120_000,
-  workers: 1,
-  fullyParallel: false,
-  globalSetup: require.resolve('./global-setup'),
+  testDir: ENV_CONFIG.test.testDir,
+  timeout: ENV_CONFIG.timeout,
+  workers: ENV_CONFIG.test.workers,
+  retries: ENV_CONFIG.test.retries,
+  fullyParallel: ENV_CONFIG.test.fullyParallel,
+  globalSetup: require.resolve(ENV_CONFIG.test.globalSetupPath),
 
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['html', {
+      outputFolder: ENV_CONFIG.report.htmlFolder,
+      open: ENV_CONFIG.report.htmlOpen
+    }],
     ['line']
   ],
 
   use: {
-    baseURL: getBaseUrl(),
+    baseURL: ENV_CONFIG.baseURL,
     extraHTTPHeaders: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
+      'Accept': ENV_CONFIG.headers.accept,
+      'Content-Type': ENV_CONFIG.headers.contentType,
     },
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    trace: ENV_CONFIG.test.traceMode,
+    screenshot: ENV_CONFIG.test.screenshotMode,
   },
 
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: ENV_CONFIG.browser.name,
+      use: {
+        ...devices[
+        ENV_CONFIG.browser.name === 'chromium' ? 'Desktop Chrome' :
+          ENV_CONFIG.browser.name === 'firefox' ? 'Desktop Firefox' :
+            'Desktop Safari'
+        ]
+      },
     },
   ],
 });

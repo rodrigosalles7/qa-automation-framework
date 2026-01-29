@@ -1,8 +1,9 @@
 const report = require('multiple-cucumber-html-reporter');
 const fs = require('fs');
 const path = require('path');
+const { ENV_CONFIG } = require('./config/env.config');
 
-const cucumberJsonPath = path.join(__dirname, 'cucumber-reports', 'cucumber-report.json');
+const cucumberJsonPath = path.join(__dirname, ENV_CONFIG.report.jsonDir, 'cucumber-report.json');
 
 if (!fs.existsSync(cucumberJsonPath)) {
     console.error('❌ File cucumber-report.json not found!');
@@ -11,20 +12,20 @@ if (!fs.existsSync(cucumberJsonPath)) {
 }
 
 report.generate({
-    jsonDir: './cucumber-reports',
-    reportPath: './cucumber-reports',
-    reportName: 'E2E Test Report - Sauce Demo',
-    pageTitle: 'E2E Test Report',
+    jsonDir: ENV_CONFIG.report.jsonDir,
+    reportPath: ENV_CONFIG.report.reportPath,
+    reportName: ENV_CONFIG.report.reportName,
+    pageTitle: ENV_CONFIG.report.pageTitle,
     displayDuration: true,
     displayReportTime: true,
-    theme: 'bootstrap',
+    theme: ENV_CONFIG.report.theme,
     scenarioScreenshot: true,
     showScenariosSummary: true,
     showFeaturesSummary: true,
 
     metadata: {
         browser: {
-            name: 'chrome',
+            name: ENV_CONFIG.browser.name,
             version: 'latest'
         },
         device: 'Local Machine',
@@ -36,13 +37,13 @@ report.generate({
     customData: {
         title: 'Project Information',
         data: [
-            { label: 'Project', value: 'QA Automation Framework' },
-            { label: 'Release', value: '1.0.0' },
-            { label: 'Environment', value: 'Test' },
+            { label: 'Project', value: ENV_CONFIG.report.projectName },
+            { label: 'Release', value: ENV_CONFIG.report.projectVersion },
+            { label: 'Environment', value: ENV_CONFIG.current.toUpperCase() },
             { label: 'Executed at', value: new Date().toLocaleString('en-US') }
         ]
     }
 });
 
 console.log('✅ HTML report generated successfully!');
-console.log('📊 Open: cucumber-reports/index.html');
+console.log(`📊 Open: ${ENV_CONFIG.report.reportPath}/index.html`);

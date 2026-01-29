@@ -2,47 +2,34 @@ const { defineConfig } = require('cypress');
 const createBundler = require('@bahmutov/cypress-esbuild-preprocessor');
 const { addCucumberPreprocessorPlugin } = require('@badeball/cypress-cucumber-preprocessor');
 const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor/esbuild');
-require('dotenv').config();
-
-const getBaseUrl = () => {
-    const env = process.env.ENV || 'dev';
-    const urls = {
-        dev: process.env.BASE_URL_DEV,
-        hml: process.env.BASE_URL_HML,
-        prod: process.env.BASE_URL_PROD
-    };
-
-    const baseUrl = urls[env];
-    if (!baseUrl) {
-        throw new Error(`BASE_URL not configured for environment: ${env}`);
-    }
-    return baseUrl;
-};
+const { ENV_CONFIG } = require('./config/env.config');
 
 module.exports = defineConfig({
     e2e: {
-        baseUrl: getBaseUrl(),
-        specPattern: 'cypress/e2e/features/**/*.feature',
-        supportFile: 'cypress/support/e2e.js',
+        baseUrl: ENV_CONFIG.baseURL,
+        specPattern: ENV_CONFIG.cypress.specPattern,
+        supportFile: ENV_CONFIG.cypress.supportFile,
 
         env: {
-            TEST_USERNAME: process.env.TEST_USERNAME,
-            TEST_PASSWORD: process.env.TEST_PASSWORD
+            TEST_USERNAME: ENV_CONFIG.credentials.username,
+            TEST_PASSWORD: ENV_CONFIG.credentials.password
         },
 
-        // viewportWidth: 1280,
-        // viewportHeight: 720,
+        viewportWidth: ENV_CONFIG.cypress.viewportWidth,
+        viewportHeight: ENV_CONFIG.cypress.viewportHeight,
 
-        screenshotOnRunFailure: true,
-        trashAssetsBeforeRuns: false,
+        screenshotOnRunFailure: ENV_CONFIG.cypress.screenshotOnRunFailure,
+        trashAssetsBeforeRuns: ENV_CONFIG.cypress.trashAssetsBeforeRuns,
+        video: ENV_CONFIG.cypress.video,
+        videoCompression: ENV_CONFIG.cypress.videoCompression,
 
-        defaultCommandTimeout: 10000,
-        pageLoadTimeout: 30000,
-        requestTimeout: 10000,
+        defaultCommandTimeout: ENV_CONFIG.timeouts.defaultCommand,
+        pageLoadTimeout: ENV_CONFIG.timeouts.pageLoad,
+        requestTimeout: ENV_CONFIG.timeouts.request,
 
         retries: {
-            runMode: 0,
-            openMode: 0
+            runMode: ENV_CONFIG.retries.runMode,
+            openMode: ENV_CONFIG.retries.openMode
         },
 
         async setupNodeEvents(on, config) {
